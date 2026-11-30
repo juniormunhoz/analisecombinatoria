@@ -537,23 +537,4 @@ Todas as 50 questões foram resolvidas, revisadas e verificadas para garantir pr
 
 ---
 
-## 🎤 Dicas para a Apresentação do Trabalho
-
-Um roteiro simples de 5 minutos para você apresentar com segurança para os professores:
-
-1. **Introdução (1 min):**  
-   Apresente o tema (Análise Combinatória), o estilo de Escape Room e o motivo do projeto: ajudar os estudantes a entender na prática quando usar PFC, Arranjo, Permutação e Combinação.
-2. **Demonstração Rápida (2 min):**  
-   Inicie uma partida e mostre a Sala 1:
-   - Clique na prancheta para mostrar a dica teórica.
-   - Clique no terminal para responder a primeira questão.
-   - Mostre o feedback com a explicação matemática e a porta se destrancando com efeito sonoro.
-   - Mostre que, nas salas seguintes, cada trava tem seu próprio equipamento e, ao acertar, o objeto ganha o selo `RESOLVIDO ✓`.
-3. **Explicação do Código (1 min):**  
-   Destaque que o código foi feito em **HTML, CSS e JavaScript puros**, sem dependências externas. Mostre como o áudio funciona direto no navegador via `AudioContext` e como o sorteio sem repetição garante uma experiência dinâmica.
-4. **Gabarito e Conclusão (1 min):**  
-   Abra o botão "📚 Banco de Questões (Gabarito)" no menu principal para mostrar que as 50 questões cobrem toda a matéria com resoluções passo a passo.
-
----
-
 **Projeto desenvolvido para a disciplina de Matemática Discreta — 1º ano de Sistemas de Informação.**
