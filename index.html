@@ -4,146 +4,311 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Operação Enigma: A Fuga do Laboratório Quântico</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Jogo educativo de Escape Room com desafios de Análise Combinatória. Projeto de Matemática Discreta — Sistemas de Informação.">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <!-- =====================================================
-       TELA 1 — TELA INICIAL
-       Somente uma tela fica visível por vez: a que tem a
-       classe "ativa" (controlado no script.js).
+       TELA 1 — TELA INICIAL (TERMINAL CRT INDUSTRIAL)
+       Inspiração Signalis / Alien: Isolation — Operação Enigma
        ===================================================== -->
-  <section id="tela-inicial" class="tela ativa">
-    <div class="painel">
-      <p class="alerta-piscando">⚠ ALERTA DE CONTENÇÃO — NÍVEL MÁXIMO ⚠</p>
-      <h1>Operação Enigma</h1>
-      <h2 class="subtitulo">A Fuga do Laboratório Quântico</h2>
+  <section id="tela-inicial" class="tela tela-terminal ativa">
+    <!-- Camada de vinheta e granulação CRT -->
+    <div class="crt-vinheta" aria-hidden="true"></div>
+    <div class="crt-noise" aria-hidden="true"></div>
 
-      <p class="narrativa">
-        Um experimento com o computador quântico saiu do controle e o sistema de segurança
-        trancou o complexo inteiro... com você lá dentro! São <strong>5 salas lacradas</strong>,
-        e cada porta só abre com códigos gerados a partir de desafios de
-        <strong>Análise Combinatória</strong>. Investigue os objetos de cada sala, resolva os
-        desafios e escape antes que o <strong>oxigênio acabe</strong>.
-      </p>
+    <!-- Barra superior discreta de telemetria -->
+    <header class="term-topo">
+      <span class="term-sys">SYS.STATUS: CORROMPIDO // <span class="rec-ponto">REC ●</span></span>
+      <span class="term-meta">SETOR: LAB-QUÂNTICO // CONTENÇÃO NÍVEL 5</span>
+    </header>
 
-      <div class="regras">
-        <h3>📜 Regras rápidas</h3>
-        <ul>
-          <li>🚪 5 salas e <strong>12 códigos</strong> para escapar (1 + 2 + 2 + 3 + 4).</li>
-          <li>❤️ Você tem <strong>5 vidas</strong>: cada código errado custa 1 vida.</li>
-          <li>⏱️ <strong>20 minutos</strong> de oxigênio no cronômetro.</li>
-          <li>🖱️ Clique nos objetos da sala: alguns trazem <strong>desafios</strong>, outros <strong>pistas</strong>.</li>
-          <li>🔁 Errou? Você mantém seus acertos e recebe um <strong>novo desafio inédito</strong>.</li>
-        </ul>
+    <!-- Corpo assimétrico alinhado à esquerda -->
+    <main class="term-corpo">
+      <div class="term-bloco-esq">
+        <p class="term-alerta">⚠ FALHA CRÍTICA NO NÚCLEO — 5 CÂMARAS SELADAS</p>
+        <h1 class="term-titulo">OPERAÇÃO ENIGMA</h1>
+        <h2 class="term-subtitulo">A FUGA DO LABORATÓRIO QUÂNTICO</h2>
+        <p class="term-desc">
+          5 salas lacradas · 12 códigos de Análise Combinatória · 30:00 de oxigênio
+        </p>
+
+        <!-- Navegação vertical limpa de terminal -->
+        <nav class="term-menu" aria-label="Menu principal">
+          <button id="btn-iniciar" class="term-btn term-btn-primario">INICIAR SISTEMA / JOGAR</button>
+          <button id="btn-gabarito" class="term-btn">BANCO DE QUESTÕES (GABARITO)</button>
+          <button id="btn-config" class="term-btn">PAINEL DE CONTROLE (CONFIGURAÇÕES)</button>
+          <button id="btn-creditos" class="term-btn">CRÉDITOS DO PROJETO</button>
+          <button id="btn-modo-dev" class="term-btn term-btn-dev">MODO DEV // SELECIONAR FASE</button>
+        </nav>
       </div>
+    </main>
 
-      <div class="botoes">
-        <button id="btn-iniciar" class="btn btn-principal">🚀 Iniciar Fuga</button>
-        <button class="btn btn-som">🔊 Som</button>
-        <button id="btn-gabarito" class="btn">📚 Banco de Questões (Gabarito)</button>
-      </div>
-    </div>
+    <!-- Rodapé discreto estilo log de sistema -->
+    <footer class="term-rodape">
+      <span>CONTROLES: A/D mover | W/Espaço pular | J/Clique atirar | R recarregar | E terminais | ESC pausar</span>
+      <span>MATEMÁTICA DISCRETA // JUNIOR MUNHOZ &amp; LUCAS HENRIQUE</span>
+    </footer>
   </section>
 
   <!-- =====================================================
-       TELA 2 — JOGO (HUD + SALA)
+       TELA 2 — JOGO (100% TELA CHEIA + HUD TRANSLÚCIDO)
        ===================================================== -->
   <section id="tela-jogo" class="tela fase-1">
+    <main id="sala" class="sala sala-fullscreen">
+      <div class="palco palco-full">
+        <div class="crt">
+          <canvas id="canvas-jogo" width="960" height="540"></canvas>
+        </div>
 
-    <!-- HUD: barra superior com as informações da partida -->
-    <header class="hud">
-      <div class="hud-item">
-        <span class="hud-rotulo">Fase</span>
-        <span id="hud-fase" class="hud-valor">1/5</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-rotulo">Acertos na fase</span>
-        <span id="hud-acertos-fase" class="hud-valor">0/1</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-rotulo">Acertos totais</span>
-        <span id="hud-acertos-totais" class="hud-valor">0/12</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-rotulo">Vidas</span>
-        <span id="hud-vidas" class="hud-valor hud-vidas">❤️❤️❤️❤️❤️</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-rotulo">Oxigênio</span>
-        <span id="hud-tempo" class="hud-valor">20:00</span>
-      </div>
-      <button class="btn btn-som btn-pequeno">🔊 Som</button>
-    </header>
+        <!-- HUD Flutuante Superior Centro: Status + Cadeados + Mute/Pausa -->
+        <header class="hud-flutuante hud-flt-topo">
+          <div class="flt-stat">
+            <span class="flt-rotulo">FASE</span>
+            <strong id="hud-fase" class="flt-val">1/5</strong>
+          </div>
+          <div class="flt-stat">
+            <span class="flt-rotulo">SALA</span>
+            <strong id="hud-acertos-fase" class="flt-val">0/1</strong>
+          </div>
+          <div class="flt-stat">
+            <span class="flt-rotulo">TOTAL</span>
+            <strong id="hud-acertos-totais" class="flt-val">0/12</strong>
+          </div>
+          <div class="flt-stat">
+            <span class="flt-rotulo">VIDAS</span>
+            <strong id="hud-vidas" class="flt-val hud-vidas">❤️❤️❤️❤️❤️</strong>
+          </div>
+          <div class="flt-stat">
+            <span class="flt-rotulo">OXIGÊNIO</span>
+            <strong id="hud-tempo" class="flt-val">30:00</strong>
+          </div>
+          <div id="cadeados" class="cadeados flt-cadeados" title="Travas da porta"></div>
+          <div class="flt-botoes">
+            <button class="btn btn-som btn-pequeno">🔊 Som</button>
+            <button id="btn-pausa" class="btn btn-pequeno" title="Pausar (Esc)">⏸</button>
+          </div>
+        </header>
 
-    <!-- SALA: cenário interativo (os objetos são criados pelo script.js) -->
-    <main id="sala" class="sala">
-      <div class="sala-topo">
-        <p id="sala-nivel" class="sala-nivel"></p>
-        <h2 id="sala-nome" class="sala-nome"></h2>
+        <!-- HUD Flutuante Esquerdo: Integridade + Arsenal (1–4) -->
+        <div class="hud-flutuante hud-flt-esq">
+          <div class="flt-linha">
+            <span class="flt-rotulo">HP</span>
+            <div id="hud-hp" class="hud-valor hud-hp"></div>
+          </div>
+          <div class="slots slots-flutuantes" id="slots-arsenal"></div>
+          <p class="flt-dica" id="dica-arsenal">Pulso de energia · R recarregar</p>
+        </div>
+
+        <!-- HUD Flutuante Direito: Sala + Inimigos + Terminais + Armas -->
+        <div class="hud-flutuante hud-flt-dir">
+          <div class="flt-sala-info">
+            <span id="sala-nivel" class="flt-rotulo"></span>
+            <strong id="sala-nome" class="flt-sala-nome"></strong>
+          </div>
+          <div class="flt-dir-stats">
+            <div class="flt-stat">
+              <span class="flt-rotulo">INIMIGOS</span>
+              <strong id="hud-inimigos" class="flt-val">—</strong>
+            </div>
+            <div class="flt-stat">
+              <span class="flt-rotulo">PISTAS</span>
+              <strong id="hud-terminais-progresso" class="flt-val">0/0</strong>
+            </div>
+            <div class="flt-stat">
+              <span class="flt-rotulo">ARMAS</span>
+              <strong id="hud-itens-resumo" class="flt-val">1/4</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Balão contextual de narrativa no topo (substitui a caixa fixa inferior) -->
+        <div id="balao-narrativa" class="balao-narrativa">
+          <p id="mensagem-sala" class="mensagem-balao"></p>
+        </div>
       </div>
-
-      <!-- Aqui entram os botões dos objetos (terminal, cofre, porta...) -->
-      <div id="sala-objetos" class="sala-objetos"></div>
-
-      <!-- Fechadura: um cadeado para cada acerto exigido na fase -->
-      <div id="painel-fechadura" class="painel-fechadura">
-        <span>Fechadura da porta:</span>
-        <div id="cadeados" class="cadeados"></div>
-      </div>
-
-      <!-- Caixa de mensagens da narrativa (pistas, avisos) -->
-      <p id="mensagem-sala" class="mensagem-sala"></p>
     </main>
   </section>
 
   <!-- =====================================================
-       TELA 3 — VITÓRIA
+       TELA 3 — VITÓRIA (RELATÓRIO DE FUGA)
        ===================================================== -->
-  <section id="tela-vitoria" class="tela">
-    <div class="painel painel-vitoria">
-      <p class="icone-final">🏆</p>
-      <h1>Você escapou!</h1>
-      <p class="narrativa">
-        A porta do Núcleo Central se abre e o ar fresco invade seus pulmões.
-        Graças ao seu domínio de Análise Combinatória, a Operação Enigma foi um sucesso!
-      </p>
-      <ul id="estatisticas-vitoria" class="estatisticas"></ul>
-      <div class="botoes">
-        <button class="btn btn-principal btn-reiniciar">🔁 Iniciar Nova Partida</button>
-        <button class="btn btn-menu">🏠 Menu Inicial</button>
+  <section id="tela-vitoria" class="tela tela-terminal tela-vitoria-term">
+    <div class="crt-vinheta" aria-hidden="true"></div>
+    <div class="crt-noise" aria-hidden="true"></div>
+
+    <header class="term-topo">
+      <span class="term-sys">SYS.STATUS: NORMALIZADO // <span class="led-status led-ok"></span> EVACUAÇÃO CONCLUÍDA</span>
+      <span class="term-meta">PROTOCOLO: OPERAÇÃO ENIGMA // SUPERFÍCIE ALCANÇADA</span>
+    </header>
+
+    <main class="term-corpo term-final-grid">
+      <div class="term-bloco-esq">
+        <p class="term-alerta term-alerta-ok">✔ TODAS AS 5 CÂMARAS SUPERADAS</p>
+        <h1 class="term-titulo">ESCAPOU DO LABORATÓRIO</h1>
+        <h2 class="term-subtitulo">PROTOCOLO CONCLUÍDO // 12 CÓDIGOS DECIFRADOS</h2>
+        <p class="term-desc">
+          A escotilha pneumática do Núcleo Central se abriu para a superfície. O ar limpo invade o traje enquanto o complexo é isolado atrás de você.
+        </p>
+
+        <nav class="term-menu">
+          <button class="term-btn term-btn-primario btn-ver-creditos">[ VER CRÉDITOS ]</button>
+          <button class="term-btn btn-reiniciar">[ JOGAR NOVAMENTE ]</button>
+          <button class="term-btn btn-menu">[ MENU PRINCIPAL ]</button>
+        </nav>
       </div>
-    </div>
+
+      <div class="term-relatorio">
+        <h3 class="config-titulo">📊 RELATÓRIO DE FUGA</h3>
+        <ul id="estatisticas-vitoria" class="estatisticas"></ul>
+      </div>
+    </main>
+
+    <footer class="term-rodape">
+      <span>STATUS: AGENTE A SALVO • CONTENÇÃO ENCERRADA</span>
+      <span>OPERAÇÃO ENIGMA // LABORATÓRIO QUÂNTICO</span>
+    </footer>
   </section>
 
   <!-- =====================================================
-       TELA 4 — DERROTA
+       TELA 4 — DERROTA / GAME OVER
        ===================================================== -->
-  <section id="tela-derrota" class="tela">
-    <div class="painel painel-derrota">
-      <p class="icone-final">💀</p>
-      <h1>Fuga fracassada</h1>
-      <p id="motivo-derrota" class="narrativa"></p>
-      <ul id="estatisticas-derrota" class="estatisticas"></ul>
+  <section id="tela-derrota" class="tela tela-terminal tela-derrota-term">
+    <div class="crt-vinheta crt-vinheta-sangue" aria-hidden="true"></div>
+    <div class="crt-noise" aria-hidden="true"></div>
+
+    <header class="term-topo">
+      <span class="term-sys">SYS.STATUS: FALHA FATAL // <span class="rec-ponto">SINAL PERDIDO ●</span></span>
+      <span class="term-meta">PROTOCOLO: OPERAÇÃO ENIGMA // BLOQUEIO DEFINITIVO</span>
+    </header>
+
+    <main class="term-corpo term-final-grid">
+      <div class="term-bloco-esq">
+        <p id="derrota-codigo-motivo" class="term-alerta">⚠ FALHA DE CONTENÇÃO</p>
+        <h1 class="term-titulo">CONTENÇÃO FALHOU</h1>
+        <h2 class="term-subtitulo">SISTEMA BLOQUEADO // FUGA INTERROMPIDA</h2>
+        <p id="motivo-derrota" class="term-desc"></p>
+
+        <nav class="term-menu">
+          <button class="term-btn term-btn-primario btn-reiniciar">[ INICIAR NOVA PARTIDA ]</button>
+          <button class="term-btn btn-menu">[ MENU PRINCIPAL ]</button>
+        </nav>
+      </div>
+
+      <div class="term-relatorio term-relatorio-erro">
+        <h3 class="config-titulo">📊 REGISTRO DO INCIDENTE</h3>
+        <ul id="estatisticas-derrota" class="estatisticas"></ul>
+      </div>
+    </main>
+
+    <footer class="term-rodape">
+      <span>STATUS: CÂMARAS SELADAS • OXIGÊNIO CRÍTICO</span>
+      <span>OPERAÇÃO ENIGMA // LABORATÓRIO QUÂNTICO</span>
+    </footer>
+  </section>
+
+  <!-- =====================================================
+       TELA 5 — CRÉDITOS (ROLAGEM ESTILO CINEMA)
+       ===================================================== -->
+  <section id="tela-creditos" class="tela tela-terminal tela-creditos-cinema">
+    <div class="crt-vinheta" aria-hidden="true"></div>
+    <div class="crt-noise" aria-hidden="true"></div>
+
+    <header class="term-topo">
+      <span class="term-sys">ARQUIVO DE REGISTRO // CRÉDITOS OFICIAIS</span>
+      <button id="btn-voltar-creditos" class="btn btn-pequeno">[ESC] VOLTAR AO MENU</button>
+    </header>
+
+    <main class="creditos-palco">
+      <div id="creditos-rolagem" class="creditos-rolagem">
+        <p class="cred-kicker">OPERAÇÃO ENIGMA</p>
+        <h2 class="cred-titulo">A FUGA DO LABORATÓRIO QUÂNTICO</h2>
+
+        <div class="cred-bloco">
+          <h3>EQUIPE / INTEGRANTES</h3>
+          <p>Junior Munhoz</p>
+          <p>Lucas Henrique</p>
+        </div>
+
+        <div class="cred-bloco">
+          <h3>DISCIPLINA &amp; CURSO</h3>
+          <p>Matemática Discreta</p>
+          <p>Bacharelado em Sistemas de Informação — 1º Ano</p>
+        </div>
+
+        <div class="cred-bloco">
+          <h3>REFERÊNCIAS DAS QUESTÕES</h3>
+          <p>Banco autoral com 25 questões inéditas de Análise Combinatória</p>
+          <p>Princípio Fundamental da Contagem (PFC), Permutações, Arranjos e Combinações</p>
+        </div>
+
+        <div class="cred-bloco">
+          <h3>ÁUDIO &amp; EFEITOS SONOROS</h3>
+          <p>Web Audio API — Síntese em tempo real no navegador</p>
+          <p>Trilha ambiente por fase e efeitos sem arquivos externos</p>
+        </div>
+
+        <div class="cred-bloco">
+          <h3>TECNOLOGIAS UTILIZADAS</h3>
+          <p>HTML5 Canvas 2D · CSS3 CRT/Terminal · Vanilla JavaScript</p>
+        </div>
+
+        <p class="cred-fim">— FIM DA TRANSMISSÃO —</p>
+      </div>
+    </main>
+
+    <footer class="term-rodape">
+      <span>PROJETO ACADÊMICO • SOFTWARE LIVRE EDUCACIONAL</span>
+      <span>[ESC] RETORNAR AO MENU PRINCIPAL</span>
+    </footer>
+  </section>
+
+  <!-- =====================================================
+       MENU DE PAUSA
+       ===================================================== -->
+  <div id="modal-pausa" class="modal">
+    <div class="modal-caixa modal-pausa">
+      <h2>⏸ Sistema pausado</h2>
+      <p class="texto-suave">O oxigênio não diminui enquanto o jogo está pausado.</p>
+
+      <!-- Estatísticas em tempo real da partida -->
+      <ul class="estatisticas-pausa" id="stats-pausa"></ul>
+
+      <ul class="lista-controles">
+        <li><kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd> andar</li>
+        <li><kbd>W</kbd> <kbd>Espaço</kbd> pular · <kbd>S</kbd> descer de plataforma fina</li>
+        <li><kbd>J</kbd> ou clique atirar · <kbd>R</kbd> recarregar · <kbd>1</kbd>–<kbd>2</kbd> trocar de arma</li>
+        <li><kbd>E</kbd> usar terminais e a porta · <kbd>Esc</kbd> pausar</li>
+      </ul>
+
+      <!-- Controle de volume dentro da pausa -->
+      <div class="controle-volume">
+        <label class="label-ctrl-vol">🔊 Volume: <span class="label-volume">60%</span></label>
+        <input type="range" class="slider-volume" min="0" max="1" step="0.01" value="0.6" aria-label="Volume do jogo">
+      </div>
+
       <div class="botoes">
-        <button class="btn btn-principal btn-reiniciar">🔁 Iniciar Nova Partida</button>
-        <button class="btn btn-menu">🏠 Menu Inicial</button>
+        <button id="btn-continuar-jogo" class="btn btn-principal">▶ Continuar</button>
+        <button id="btn-efeitos" class="btn">✨ Efeitos completos (clique para reduzir)</button>
+        <button id="btn-sair-menu" class="btn">🏠 Sair para o menu</button>
       </div>
     </div>
-  </section>
+  </div>
 
   <!-- =====================================================
        MODAL — DESAFIO (QUESTÃO)
-       Abre por cima da sala quando o jogador clica em um
-       objeto do tipo "desafio".
+       Abre por cima da sala quando o jogador interage com
+       o terminal ao lado da porta (tecla E, sala limpa).
        ===================================================== -->
   <div id="modal-questao" class="modal">
     <div id="caixa-questao" class="modal-caixa">
-      <button id="btn-fechar-questao" class="btn-fechar" title="Fechar (a questão continua pendente)">✖</button>
+      <button id="btn-fechar-questao" class="btn-fechar" title="Fechar (Esc) — a questão continua pendente">✖</button>
       <p id="questao-origem" class="questao-origem"></p>
       <p id="questao-tema" class="questao-tema"></p>
       <p id="questao-enunciado" class="questao-enunciado"></p>
       <div id="questao-alternativas" class="alternativas"></div>
+      <p class="questao-atalhos">Atalhos: teclas <strong>A–D</strong> ou <strong>1–4</strong> respondem · <strong>Enter</strong> continua</p>
       <div id="questao-feedback" class="feedback oculto"></div>
       <button id="btn-continuar" class="btn btn-principal oculto">Continuar ➜</button>
     </div>
@@ -152,7 +317,7 @@
   <!-- =====================================================
        MODAL — BANCO DE QUESTÕES (GABARITO DO PROJETO)
        O conteúdo é montado automaticamente a partir do
-       questions.js (função montarGabarito no script.js).
+       questions.js (função montarGabarito no ui/gabarito.js).
        ===================================================== -->
   <div id="modal-gabarito" class="modal">
     <div class="modal-caixa modal-largo">
@@ -165,14 +330,126 @@
   </div>
 
   <!-- =====================================================
-       OVERLAY — TRANSIÇÃO ENTRE SALAS
+       MODAL — PAINEL DE CONTROLE (CONFIGURAÇÕES)
        ===================================================== -->
-  <div id="transicao" class="transicao">
-    <p id="transicao-texto"></p>
+  <div id="modal-config" class="modal">
+    <div class="modal-caixa modal-config-caixa modal-industrial">
+      <button id="btn-fechar-config" class="btn-fechar" title="Fechar">✖</button>
+      <h2>⚙️ PAINEL DE CONTROLE</h2>
+      <p class="texto-suave">TERMINAL DE AJUSTE DE ÁUDIO E DESEMPENHO DO SISTEMA</p>
+
+      <!-- Volume -->
+      <section class="config-secao">
+        <h3 class="config-titulo">🔊 ÁUDIO DO SISTEMA</h3>
+        <div class="controle-volume">
+          <label class="label-ctrl-vol">Volume geral: <span class="label-volume">60%</span></label>
+          <input type="range" class="slider-volume" min="0" max="1" step="0.01" value="0.6" aria-label="Volume do jogo">
+        </div>
+        <div class="config-row">
+          <button class="btn btn-pequeno btn-som">🔊 Som</button>
+          <span class="texto-suave" style="font-size:0.8rem">Ativa/silencia todos os efeitos e música</span>
+        </div>
+      </section>
+
+      <!-- Efeitos visuais -->
+      <section class="config-secao">
+        <h3 class="config-titulo">🖥️ MONITOR CRT &amp; VISUAIS</h3>
+        <div class="config-row">
+          <button id="btn-efeitos-config" class="btn btn-pequeno">✨ Efeitos completos</button>
+          <span class="texto-suave" style="font-size:0.8rem">Reduzir para melhorar o desempenho</span>
+        </div>
+      </section>
+
+      <!-- Parâmetros da Missão -->
+      <section class="config-secao">
+        <h3 class="config-titulo">📋 PARÂMETROS DE CONTENÇÃO</h3>
+        <ul class="lista-creditos">
+          <li><span>Salas / Códigos</span><strong>5 câmaras · 12 códigos</strong></li>
+          <li><span>Tentativas (Vidas)</span><strong>5 vidas de acesso</strong></li>
+          <li><span>Suporte Vital</span><strong>30:00 de oxigênio</strong></li>
+        </ul>
+      </section>
+    </div>
   </div>
 
-  <!-- A ordem importa: primeiro o banco de questões, depois a lógica -->
-  <script src="questions.js"></script>
-  <script src="script.js"></script>
+
+
+  <!-- =====================================================
+       MODAL — MODO DESENVOLVEDOR (SELECIONAR FASE)
+       ===================================================== -->
+  <div id="modal-dev" class="modal">
+    <div class="modal-caixa modal-config-caixa modal-industrial">
+      <button id="btn-fechar-dev" class="btn-fechar" title="Fechar">✖</button>
+      <h2>🛠️ MODO DESENVOLVEDOR</h2>
+      <p class="texto-suave">PULAR DIRETAMENTE PARA QUALQUER FASE (ARMAS LIBERADAS AUTOMATICAMENTE)</p>
+      <div id="dev-lista-fases" class="dev-lista-fases"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       OVERLAY — CUTSCENE DE CÂMERA / TERMINAL (OUTLAST / SOMA)
+       ===================================================== -->
+  <div id="cutscene" class="cutscene" aria-hidden="true">
+    <!-- Fundo escuro com zoom lento + estática/aberração cromática -->
+    <div class="cutscene-bg" aria-hidden="true"></div>
+    <div class="cutscene-estatica" aria-hidden="true"></div>
+    <div class="cutscene-porta cutscene-porta-esq"></div>
+    <div class="cutscene-porta cutscene-porta-dir"></div>
+
+    <!-- Moldura de câmera de segurança (cantos demarcados + REC + relógio) -->
+    <div class="cam-overlay" aria-hidden="true">
+      <span class="cam-canto cam-tl"></span>
+      <span class="cam-canto cam-tr"></span>
+      <span class="cam-canto cam-bl"></span>
+      <span class="cam-canto cam-br"></span>
+
+      <div class="cam-topo">
+        <span class="cam-rec"><span class="rec-ponto">REC ●</span> <span id="cutscene-cam">CAM-01</span></span>
+        <span id="cutscene-relogio" class="cam-relogio">20██-11-29 // 21:44:██</span>
+      </div>
+    </div>
+
+    <!-- Conteúdo central da transmissão -->
+    <div class="cutscene-conteudo">
+      <p id="cutscene-tag" class="cutscene-tag"></p>
+      <h2 id="cutscene-titulo" class="cutscene-titulo"></h2>
+      <p id="cutscene-subtitulo" class="cutscene-subtitulo"></p>
+      <p id="cutscene-extra" class="cutscene-extra oculto"></p>
+    </div>
+
+    <!-- Legendas na parte inferior + controles -->
+    <div class="cutscene-legenda-box">
+      <p id="cutscene-log" class="cutscene-log"></p>
+      <div class="cutscene-controles">
+        <span class="cutscene-avancar">[CLIQUE / ESPAÇO] AVANÇAR</span>
+        <button id="btn-pular-cutscene" class="btn btn-pequeno cutscene-pular">[ESC] ABORTAR TRANSMISSÃO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A ordem importa: dados → config → motor → interface → game.js (por último) -->
+  <script src="js/data/questions.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data/rooms.js"></script>
+  <script src="js/data/cutscenes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/data/mapas.js"></script>
+  <script src="js/data/arte.js"></script>
+  <script src="js/engine/input.js"></script>
+  <script src="js/engine/loop.js"></script>
+  <script src="js/engine/tela.js"></script>
+  <script src="js/engine/camera.js"></script>
+  <script src="js/engine/mapa.js"></script>
+  <script src="js/engine/corpo.js"></script>
+  <script src="js/entities/jogador.js"></script>
+  <script src="js/entities/projetil.js"></script>
+  <script src="js/entities/inimigo.js"></script>
+  <script src="js/render/pixelart.js"></script>
+  <script src="js/render/sprites.js"></script>
+  <script src="js/render/cenarios.js"></script>
+  <script src="js/render/iluminacao.js"></script>
+  <script src="js/engine/mundo.js"></script>
+  <script src="js/ui/gabarito.js"></script>
+  <script src="js/game.js"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
    - [Fase 3: Arranjo Simples](#fase-3--cofre-de-credenciais-arranjo-simples)
    - [Fase 4: Combinação Simples](#fase-4--laboratório-de-criptografia-combinação-simples)
    - [Fase 5: Restrições e Casos Especiais](#fase-5--núcleo-central-restrições-e-casos-especiais)
+10. [Dicas para a Apresentação do Trabalho](#-dicas-para-a-apresentação-do-trabalho)
 
 ---
 
@@ -533,6 +534,25 @@ Todas as 50 questões foram resolvidas, revisadas e verificadas para garantir pr
   - Total geral de 5 dígitos: $10^5 = 100.000$.  
   - Códigos com todos os dígitos distintos: $10 \times 9 \times 8 \times 7 \times 6 = 30.240$.  
   - Códigos com pelo menos uma repetição: $100.000 - 30.240 = 69.760$ códigos.
+
+---
+
+## 🎤 Dicas para a Apresentação do Trabalho
+
+Um roteiro simples de 5 minutos para você apresentar com segurança para os professores:
+
+1. **Introdução (1 min):**  
+   Apresente o tema (Análise Combinatória), o estilo de Escape Room e o motivo do projeto: ajudar os estudantes a entender na prática quando usar PFC, Arranjo, Permutação e Combinação.
+2. **Demonstração Rápida (2 min):**  
+   Inicie uma partida e mostre a Sala 1:
+   - Clique na prancheta para mostrar a dica teórica.
+   - Clique no terminal para responder a primeira questão.
+   - Mostre o feedback com a explicação matemática e a porta se destrancando com efeito sonoro.
+   - Mostre que, nas salas seguintes, cada trava tem seu próprio equipamento e, ao acertar, o objeto ganha o selo `RESOLVIDO ✓`.
+3. **Explicação do Código (1 min):**  
+   Destaque que o código foi feito em **HTML, CSS e JavaScript puros**, sem dependências externas. Mostre como o áudio funciona direto no navegador via `AudioContext` e como o sorteio sem repetição garante uma experiência dinâmica.
+4. **Gabarito e Conclusão (1 min):**  
+   Abra o botão "📚 Banco de Questões (Gabarito)" no menu principal para mostrar que as 50 questões cobrem toda a matéria com resoluções passo a passo.
 
 ---
 

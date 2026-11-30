@@ -1,0 +1,2351 @@
+/* =========================================================
+   OPERAÇÃO ENIGMA: A FUGA DO LABORATÓRIO QUÂNTICO
+   style.css — Visual temático (hacker / laboratório)
+   ---------------------------------------------------------
+   Organização:
+   1. Variáveis e cores por fase
+   2. Base (reset, corpo, efeito de monitor)
+   3. Telas e painéis
+   4. Botões
+   5. HUD (barra superior)
+   6. Sala e objetos interativos
+   7. Modais (questão e gabarito)
+   8. Telas finais e transição
+   9. Animações
+   10. Responsividade (celular)
+   ========================================================= */
+
+/* ---------- 1. VARIÁVEIS E CORES POR FASE ---------- */
+:root {
+  --fundo: #070b14;
+  --painel: #0f1726;
+  --texto: #d7e3f4;
+  --texto-suave: #8a9bb5;
+  --verde: #39ff14;      /* cor de "destrancado" / acerto */
+  --vermelho: #ff3b3b;   /* cor de alerta / erro */
+  --cor-fase: #00e5ff;   /* cor principal (muda a cada fase) */
+  --fonte: 'Courier New', Consolas, monospace;
+}
+
+/* Basta trocar a classe "fase-N" de um elemento para trocar a cor
+   de tudo que usa var(--cor-fase) dentro dele. */
+.fase-1 { --cor-fase: #00e5ff; } /* ciano  — Triagem       */
+.fase-2 { --cor-fase: #b388ff; } /* roxo   — Servidores    */
+.fase-3 { --cor-fase: #ffc107; } /* âmbar  — Cofre         */
+.fase-4 { --cor-fase: #ff4fa3; } /* rosa   — Criptografia  */
+.fase-5 { --cor-fase: #ff6d3a; } /* laranja — Núcleo       */
+
+/* ---------- 2. BASE ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fonte);
+  color: var(--texto);
+  background: radial-gradient(circle at top, #10203a, var(--fundo) 70%);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Linhas horizontais finas por cima de tudo: efeito de monitor antigo */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* não atrapalha os cliques */
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+  z-index: 999;
+}
+
+.oculto { display: none !important; }
+.texto-suave { color: var(--texto-suave); margin: 6px 0 10px; }
+
+/* ---------- 3. TELAS E PAINÉIS ---------- */
+.tela {
+  display: none;              /* toda tela começa escondida... */
+  min-height: 100vh;
+  padding: 20px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tela.ativa {
+  display: flex;              /* ...e só aparece a que tiver "ativa" */
+  animation: aparecer 0.6s ease;
+}
+
+#tela-jogo.ativa { justify-content: flex-start; }
+
+.painel {
+  width: 100%;
+  max-width: 760px;
+  background: var(--painel);
+  border: 2px solid var(--cor-fase);
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 0 30px -8px var(--cor-fase);
+  text-align: center;
+}
+
+h1 {
+  font-size: 2.6rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--cor-fase);
+  text-shadow: 0 0 12px var(--cor-fase);
+}
+
+.subtitulo {
+  font-size: 1.2rem;
+  color: var(--texto);
+  margin-bottom: 18px;
+}
+
+.alerta-piscando {
+  color: var(--vermelho);
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  animation: piscar 1.2s infinite;
+}
+
+.narrativa { margin: 14px 0; text-align: justify; }
+
+.regras {
+  text-align: left;
+  background: rgba(0, 0, 0, 0.35);
+  border-left: 4px solid var(--cor-fase);
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 18px 0;
+}
+
+.regras h3 { margin-bottom: 8px; color: var(--cor-fase); }
+.regras ul { list-style: none; }
+.regras li { margin: 6px 0; }
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* ---------- 4. BOTÕES ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 12px 20px;
+  border: 2px solid var(--cor-fase);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cor-fase);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.btn:hover {
+  background: var(--cor-fase);
+  color: #000;
+  box-shadow: 0 0 15px var(--cor-fase);
+}
+
+.btn-principal {
+  background: var(--cor-fase);
+  color: #000;
+  font-weight: bold;
+}
+
+.btn-pequeno { padding: 6px 12px; font-size: 0.85rem; }
+
+.btn-fechar {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--texto-suave);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.btn-fechar:hover { color: var(--vermelho); }
+
+/* ---------- 5. HUD ---------- */
+.hud {
+  width: 100%;
+  max-width: 1000px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--painel);
+  border: 2px solid var(--cor-fase);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 0 20px -8px var(--cor-fase);
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 90px;
+}
+
+.hud-rotulo {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+}
+
+.hud-valor {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--cor-fase);
+}
+
+.hud-vidas { letter-spacing: 2px; }
+
+/* Último minuto: cronômetro fica vermelho e piscando */
+.tempo-critico {
+  color: var(--vermelho) !important;
+  animation: piscar 1s infinite;
+}
+
+/* ---------- 6. SALA E OBJETOS ---------- */
+.sala {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 470px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 20px 20px;
+  border: 2px solid var(--cor-fase);
+  border-radius: 12px;
+  overflow: hidden;
+  /* Várias camadas de fundo: sombra no chão + grade "tecnológica" + luz do teto */
+  background:
+    linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, 0.6)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 40px),
+    radial-gradient(circle at 50% 0%, #1b2a44, #060a12);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.8), 0 0 25px -8px var(--cor-fase);
+}
+
+/* Faixa de luz de alarme no teto da sala */
+.sala::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--vermelho);
+  box-shadow: 0 0 20px 6px var(--vermelho);
+  animation: alarme 2s infinite;
+}
+
+.sala-topo { text-align: center; }
+
+.sala-nivel {
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: var(--cor-fase);
+  text-transform: uppercase;
+}
+
+.sala-nome {
+  font-size: 1.7rem;
+  color: var(--texto);
+  text-shadow: 0 0 10px var(--cor-fase);
+}
+
+/* Área onde ficam os objetos; a borda inferior funciona como "chão" */
+.sala-objetos {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 3px solid var(--cor-fase);
+}
+
+/* Cada objeto da sala é um <button> */
+.objeto {
+  position: relative;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 14px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px dashed transparent;
+  border-radius: 12px;
+  color: var(--texto);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.objeto:hover {
+  transform: translateY(-6px) scale(1.05);
+  border-color: var(--cor-fase);
+  box-shadow: 0 0 20px var(--cor-fase);
+}
+
+.objeto-icone {
+  font-size: 4rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px var(--cor-fase));
+  animation: flutuar 3s ease-in-out infinite;
+}
+
+/* Atraso diferente para cada objeto não flutuar "em sincronia" */
+.objeto:nth-child(2) .objeto-icone { animation-delay: 0.6s; }
+.objeto:nth-child(3) .objeto-icone { animation-delay: 1.2s; }
+.objeto:nth-child(4) .objeto-icone { animation-delay: 1.8s; }
+.objeto:nth-child(5) .objeto-icone { animation-delay: 2.4s; }
+.objeto:nth-child(6) .objeto-icone { animation-delay: 3.0s; }
+
+.objeto-nome {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Etiqueta "DESAFIO" nos objetos que abrem questões */
+.objeto-desafio::before {
+  content: 'DESAFIO';
+  position: absolute;
+  top: -10px;
+  font-size: 0.6rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--cor-fase);
+  color: #000;
+  animation: piscar 2s infinite;
+}
+
+/* Objeto com desafio já resolvido na sala */
+.objeto-desafio.resolvido {
+  border-color: rgba(57, 255, 20, 0.4);
+  background: rgba(57, 255, 20, 0.05);
+}
+
+.objeto-desafio.resolvido:hover {
+  border-color: var(--verde);
+  box-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+}
+
+.objeto-desafio.resolvido .objeto-icone {
+  filter: drop-shadow(0 0 6px var(--verde));
+}
+
+.objeto-desafio.resolvido::before {
+  content: 'RESOLVIDO ✓';
+  background: var(--verde);
+  color: #000;
+  animation: none;
+}
+
+.objeto-porta .objeto-icone { font-size: 5rem; }
+
+/* Porta destrancada: brilho verde pulsando */
+.objeto-porta.destrancada {
+  border: 2px solid var(--verde);
+  animation: brilhoVerde 0.8s ease-in-out infinite alternate;
+}
+
+.objeto-porta.destrancada .objeto-icone { filter: drop-shadow(0 0 14px var(--verde)); }
+.objeto-porta.destrancada .objeto-nome { color: var(--verde); font-weight: bold; }
+
+/* Fechadura (cadeados) */
+.painel-fechadura {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.cadeados { display: flex; gap: 8px; }
+
+.cadeado {
+  font-size: 1.8rem;
+  opacity: 0.6;
+}
+
+.cadeado.aberto {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--verde));
+  animation: destravar 0.6s ease;
+}
+
+/* Caixa de mensagens da narrativa */
+.mensagem-sala {
+  min-height: 52px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.5);
+  border-left: 4px solid var(--cor-fase);
+  border-radius: 6px;
+  white-space: pre-line; /* respeita as quebras de linha "\n" */
+}
+
+.mensagem-sala.animar { animation: aparecer 0.4s ease; }
+
+/* ---------- 7. MODAIS ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.modal.aberto { display: flex; }
+
+.modal-caixa {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 28px 24px 24px;
+  background: var(--painel);
+  border: 2px solid var(--cor-fase);
+  border-radius: 12px;
+  box-shadow: 0 0 30px -5px var(--cor-fase);
+  animation: subir 0.4s ease;
+}
+
+.modal-largo { max-width: 920px; }
+.modal-largo h2 { color: var(--cor-fase); padding-right: 30px; }
+
+.questao-origem {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.questao-tema {
+  display: inline-block;
+  margin: 6px 0 12px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--cor-fase);
+  color: #000;
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+
+.questao-enunciado {
+  font-size: 1.1rem;
+  margin-bottom: 18px;
+}
+
+.alternativas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.alternativa {
+  padding: 14px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.alternativa:hover:not(:disabled) {
+  border-color: var(--cor-fase);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.alternativa:disabled { cursor: default; opacity: 0.6; }
+
+.alternativa.correta {
+  opacity: 1;
+  border-color: var(--verde);
+  background: rgba(57, 255, 20, 0.15);
+  box-shadow: 0 0 12px var(--verde);
+}
+
+.alternativa.errada {
+  opacity: 1;
+  border-color: var(--vermelho);
+  background: rgba(255, 59, 59, 0.15);
+}
+
+.feedback {
+  margin: 18px 0 14px;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.feedback.sucesso { border: 2px solid var(--verde); background: rgba(57, 255, 20, 0.08); }
+.feedback.erro { border: 2px solid var(--vermelho); background: rgba(255, 59, 59, 0.08); }
+
+.resolucao {
+  margin-top: 8px;
+  white-space: pre-line;
+  color: var(--texto);
+}
+
+#btn-continuar { width: 100%; }
+
+/* Gabarito */
+.gabarito-fase {
+  margin-top: 22px;
+  padding-left: 12px;
+  border-left: 4px solid var(--cor-fase);
+}
+
+.gabarito-fase h3 { color: var(--cor-fase); margin-bottom: 8px; }
+
+.gabarito-questao {
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+}
+
+.gabarito-questao summary { cursor: pointer; }
+.gabarito-questao ol { margin: 8px 0 8px 28px; }
+.gabarito-correta { color: var(--verde); font-weight: bold; }
+.gabarito-resposta { color: var(--verde); font-weight: bold; }
+
+/* ---------- 8. TELAS FINAIS E TRANSIÇÃO ---------- */
+.painel-vitoria { --cor-fase: var(--verde); }
+.painel-derrota { --cor-fase: var(--vermelho); }
+
+.icone-final { font-size: 4.5rem; animation: flutuar 2.5s ease-in-out infinite; }
+
+.estatisticas {
+  list-style: none;
+  margin: 18px auto;
+  max-width: 420px;
+  text-align: left;
+}
+
+.estatisticas li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.estatisticas strong { color: var(--cor-fase); }
+
+.transicao {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;    /* invisível e "transparente" a cliques */
+  transition: opacity 0.6s ease;
+}
+
+.transicao.ativa {
+  opacity: 1;
+  pointer-events: all;     /* bloqueia cliques durante a transição */
+}
+
+.transicao p {
+  font-size: 2rem;
+  color: var(--verde);
+  text-shadow: 0 0 15px var(--verde);
+}
+
+.transicao small { font-size: 1.1rem; color: var(--texto); text-shadow: none; }
+
+/* ---------- 9. ANIMAÇÕES ---------- */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Entrada da sala: desliza da direita */
+@keyframes entradaSala {
+  from { opacity: 0; transform: translateX(80px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animar-entrada { animation: entradaSala 0.7s ease; }
+
+@keyframes subir {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Tremor ao errar */
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+.tremer { animation: tremer 0.45s ease; }
+
+/* Brilho verde da porta destrancada */
+@keyframes brilhoVerde {
+  from { box-shadow: 0 0 10px var(--verde); }
+  to   { box-shadow: 0 0 40px 10px var(--verde); }
+}
+
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes piscar {
+  50% { opacity: 0.35; }
+}
+
+@keyframes alarme {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 1; }
+}
+
+@keyframes destravar {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.5) rotate(-15deg); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 10. RESPONSIVIDADE ---------- */
+@media (max-width: 640px) {
+  h1 { font-size: 1.8rem; }
+  .painel { padding: 20px 16px; }
+  .hud { justify-content: center; }
+  .hud-item { min-width: 70px; }
+  .hud-valor { font-size: 1rem; }
+  .sala-nome { font-size: 1.3rem; }
+  .objeto { min-width: 100px; padding: 12px 8px 10px; }
+  .objeto-icone { font-size: 3rem; }
+  .objeto-porta .objeto-icone { font-size: 3.6rem; }
+  .alternativas { grid-template-columns: 1fr; }
+  .transicao p { font-size: 1.4rem; }
+}
+
+
+/* =========================================================
+   11. PALCO (CANVAS DO JOGO 2D) — Etapa 1
+   ========================================================= */
+.palco {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;            /* deixa o palco ENCOLHER em telas baixas */
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 0 0 6px;
+  border-bottom: 3px solid var(--cor-fase);
+}
+
+#canvas-jogo {
+  display: block;
+  background: #05070d;
+  border: 1px solid var(--cor-fase);
+  box-shadow: 0 0 22px -6px var(--cor-fase);
+  image-rendering: pixelated;      /* pixels nítidos, sem borrar ao ampliar */
+  image-rendering: crisp-edges;
+  touch-action: none;              /* o toque no jogo não rola a página */
+}
+
+
+/* =========================================================
+   12. LAYOUT COMPACTO DO JOGO
+   Tudo (HUD, sala, canvas e mensagens) cabe em UMA tela, sem
+   rolagem. O canvas ocupa o espaço que sobra e o tamanho dele
+   é calculado em engine/tela.js a partir do palco.
+   ========================================================= */
+#tela-jogo.ativa {
+  height: 100vh;
+  height: 100dvh;       /* no celular, desconta a barra do navegador */
+  min-height: 0;
+  padding: 8px 12px;
+  overflow: hidden;
+}
+
+#tela-jogo .hud,
+#tela-jogo .sala { max-width: min(1400px, 100%); }   /* aproveita monitores largos */
+
+#tela-jogo .hud {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 5px 12px;
+}
+#tela-jogo .hud-item { min-width: 0; flex: 1; }
+#tela-jogo .hud-rotulo { font-size: 0.62rem; }
+#tela-jogo .hud-valor { font-size: 1.05rem; }
+#tela-jogo .hud-vidas { white-space: nowrap; font-size: 0.92rem; }
+
+#tela-jogo .sala {
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px 14px 10px;
+}
+
+/* Título da sala em UMA linha */
+#tela-jogo .sala-topo {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+#tela-jogo .sala-nivel { font-size: 0.68rem; }
+#tela-jogo .sala-nome { font-size: 1.1rem; }
+
+/* Rodapé: cadeados à esquerda, mensagem à direita */
+.sala-rodape {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sala-rodape .painel-fechadura { flex: none; gap: 8px; font-size: 0.8rem; }
+.sala-rodape .cadeado { font-size: 1.3rem; }
+.sala-rodape .mensagem-sala {
+  flex: 1;
+  height: 3.4em;          /* altura FIXA: o canvas não muda de tamanho a cada mensagem */
+  min-height: 0;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  #tela-jogo .hud { flex-wrap: wrap; justify-content: center; }
+  .sala-rodape { flex-wrap: wrap; justify-content: center; }
+}
+
+
+/* =========================================================
+   13. PAINÉIS LATERAIS (arsenal e itens)
+   Ocupam os espaços ao lado do canvas. Somem sozinhos em telas
+   estreitas (a classe "sem-laterais" é ligada em engine/tela.js).
+   ========================================================= */
+.painel-lateral {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 240px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid var(--cor-fase);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.painel-lateral h3 {
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--cor-fase);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.slots-itens { grid-template-columns: repeat(3, 1fr); }
+
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+}
+.slot.equipado {
+  border: 1px solid var(--cor-fase);
+  box-shadow: 0 0 10px -3px var(--cor-fase);
+}
+.slot-tecla {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 0.6rem;
+  color: var(--texto-suave);
+}
+
+.lateral-dica {
+  margin-top: auto;
+  font-size: 0.65rem;
+  text-align: center;
+  color: var(--texto-suave);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.palco.sem-laterais .painel-lateral { display: none; }
+
+
+/* ---- Slots do Arsenal com munição (Etapa 4.5) ---- */
+.slot { overflow: hidden; }
+.slot-icone { font-size: 1.7rem; line-height: 1; }
+.slot-municao {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  color: var(--cor-fase);
+}
+.slot.recarregando .slot-municao { color: #ffb020; }
+.slot.bloqueada { opacity: 0.4; }
+.slot.bloqueada .slot-municao { color: var(--texto-suave); }
+.slot-barra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ffb020;
+}
+
+.questao-atalhos {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+
+/* =========================================================
+   14. HUD DE COMBATE E MENU DE PAUSA (Etapa 6)
+   ========================================================= */
+.hud-item { position: relative; }
+
+.hud-hp {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 1.5rem;
+}
+.hp-seg {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.hp-seg.cheio {
+  background: var(--cor-fase);
+  box-shadow: 0 0 6px -1px var(--cor-fase);
+}
+.hp-baixo .hp-seg.cheio {            /* integridade crítica: vermelho piscando */
+  background: var(--vermelho);
+  box-shadow: 0 0 8px var(--vermelho);
+  animation: piscar 0.8s infinite;
+}
+.hud-valor.limpa { color: var(--verde); }
+
+/* oxigênio perdido ao zerar a integridade */
+#hud-tempo.penalidade { animation: penalidade 1.6s ease-out; }
+#hud-tempo.penalidade::after {
+  content: attr(data-pen);
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  font-size: 0.75rem;
+  color: var(--vermelho);
+  animation: sobe-some 1.6s ease-out forwards;
+}
+@keyframes penalidade {
+  0%   { transform: scale(1.5); color: var(--vermelho); }
+  100% { transform: scale(1); }
+}
+@keyframes sobe-some {
+  0%   { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+#btn-pausa { white-space: nowrap; }
+
+.modal-pausa { max-width: 460px; text-align: center; }
+.lista-controles {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 0.82rem;
+  background: rgba(0, 0, 0, 0.35);
+  border-left: 3px solid var(--cor-fase);
+  border-radius: 6px;
+}
+.lista-controles kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 1px 6px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--cor-fase);
+  border: 1px solid var(--cor-fase);
+  border-radius: 4px;
+}
+.modal-pausa .botoes { display: flex; flex-direction: column; gap: 10px; }
+.btn-perigo { border-color: var(--vermelho) !important; color: var(--vermelho) !important; }
+
+
+/* =========================================================
+   15. EFEITO DE MONITOR ANTIGO (CRT) E ÍCONES DE ARMA (Etapa 7)
+   Camadas por cima do canvas, sem custo para o jogo.
+   ========================================================= */
+.crt {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+.crt::before {                      /* linhas de varredura */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.18) 3px, rgba(0, 0, 0, 0) 4px);
+}
+.crt::after {                       /* vinheta de tubo + cintilação rara */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.38) 100%);
+  animation: crt-cintila 7s infinite steps(1);
+}
+@keyframes crt-cintila {
+  0%, 94%, 100% { opacity: 1; }
+  95% { opacity: 0.8; }
+  96% { opacity: 1; }
+  97% { opacity: 0.88; }
+}
+#canvas-jogo { filter: contrast(1.06) saturate(1.1); }
+
+.slot-icone-img {
+  width: 60%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px var(--cor-fase));
+}
+
+/* erro no painel de questões: tremida "glitch" */
+.glitch { animation: glitch-caixa 0.45s steps(2) 1; }
+@keyframes glitch-caixa {
+  0%   { transform: translate(0, 0); filter: none; }
+  20%  { transform: translate(-4px, 1px); filter: hue-rotate(60deg) saturate(2); }
+  40%  { transform: translate(5px, -1px); filter: hue-rotate(-40deg); }
+  60%  { transform: translate(-3px, 0); filter: saturate(2.5); }
+  100% { transform: translate(0, 0); filter: none; }
+}
+
+/* modo de efeitos leves: sem monitor antigo */
+.efeitos-leves .crt::before, .efeitos-leves .crt::after { display: none; }
+.efeitos-leves #canvas-jogo { filter: none; }
+
+
+/* =========================================================
+   16. CONFIGURAÇÕES, VOLUME, CRÉDITOS E PAUSA ESTENDIDA
+   ========================================================= */
+.controle-volume {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 16px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  text-align: left;
+}
+
+.label-ctrl-vol {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--texto);
+}
+
+.label-volume {
+  color: var(--cor-fase);
+  font-weight: bold;
+}
+
+.slider-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+
+.slider-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cor-fase);
+  box-shadow: 0 0 8px var(--cor-fase);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.slider-volume::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.slider-volume::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--cor-fase);
+  box-shadow: 0 0 8px var(--cor-fase);
+  cursor: pointer;
+}
+
+/* Estatísticas em tempo real dentro do menu de pausa */
+.estatisticas-pausa {
+  list-style: none;
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  text-align: left;
+  font-size: 0.82rem;
+}
+
+.estatisticas-pausa li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.estatisticas-pausa li:last-child {
+  border-bottom: none;
+}
+
+.estatisticas-pausa strong {
+  color: var(--cor-fase);
+}
+
+/* Modal de Configurações & Créditos */
+.modal-config-caixa {
+  max-width: 520px;
+}
+
+.config-secao {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.config-titulo {
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cor-fase);
+  margin-bottom: 10px;
+}
+
+.config-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lista-creditos {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.35);
+  border-left: 3px solid var(--cor-fase);
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.lista-creditos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.lista-creditos li:last-child {
+  border-bottom: none;
+}
+
+.lista-creditos strong {
+  color: var(--cor-fase);
+  text-align: right;
+}
+
+.creditos-rodape {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  text-align: center;
+  line-height: 1.4;
+}
+
+
+/* =========================================================
+   17. TELAS EM TELA CHEIA REALISTA & CUTSCENES
+   ========================================================= */
+/* Aproveita melhor monitores largos durante o jogo */
+#tela-jogo .hud,
+#tela-jogo .sala {
+  max-width: 100%;
+}
+
+/* Telas de Menu, Vitória e Derrota como estação de controle em tela cheia */
+.tela-console.ativa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 14px 22px;
+  gap: 14px;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(0, 229, 255, 0.08), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 48px),
+    var(--fundo);
+}
+
+.tela-console.fase-vitoria { --cor-fase: var(--verde); }
+.tela-console.fase-derrota { --cor-fase: var(--vermelho); }
+
+.console-topo,
+.console-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(15, 23, 38, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid var(--cor-fase);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  color: var(--texto-suave);
+}
+
+.console-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto);
+  font-weight: bold;
+}
+
+.console-acoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.led-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.led-alerta {
+  background: var(--vermelho);
+  box-shadow: 0 0 10px var(--vermelho);
+  animation: piscar 1s infinite;
+}
+
+.led-ok {
+  background: var(--verde);
+  box-shadow: 0 0 10px var(--verde);
+}
+
+.console-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.console-bloco {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(15, 23, 38, 0.88);
+  border: 1px solid var(--cor-fase);
+  border-radius: 10px;
+  padding: 24px 28px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65), 0 0 28px -12px var(--cor-fase);
+}
+
+.console-briefing { text-align: center; }
+
+/* Radar / Núcleo Quântico animado */
+.monitor-nucleo {
+  position: relative;
+  margin: 14px auto;
+  padding: 16px;
+  width: 100%;
+  border: 1px dashed rgba(0, 229, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.radar-centro {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  color: var(--cor-fase);
+  border: 2px solid var(--cor-fase);
+  box-shadow: 0 0 20px var(--cor-fase), inset 0 0 14px var(--cor-fase);
+  animation: flutuar 2.6s ease-in-out infinite;
+  z-index: 2;
+}
+
+.radar-anel {
+  position: absolute;
+  top: 12px;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  pointer-events: none;
+}
+
+.radar-anel.anel-1 {
+  width: 84px;
+  height: 84px;
+  top: 3px;
+  border-style: dashed;
+  animation: girar 12s linear infinite;
+}
+
+.radar-anel.anel-2 {
+  width: 104px;
+  height: 104px;
+  top: -7px;
+  border-color: rgba(0, 229, 255, 0.18);
+  animation: girar 18s linear infinite reverse;
+}
+
+@keyframes girar {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.radar-camaras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  z-index: 2;
+}
+
+.camara-tag {
+  font-size: 0.68rem;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--cor-fase);
+}
+
+.controles-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  font-size: 0.84rem;
+}
+
+.controles-grade kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--cor-fase);
+  border: 1px solid var(--cor-fase);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.acao-iniciar {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.btn-gigante {
+  width: 100%;
+  padding: 16px 24px;
+  font-size: 1.15rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ---------- CUTSCENES (PORTAS PNEUMÁTICAS + LETTERBOX) ---------- */
+.cutscene {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.cutscene.ativa {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+/* Duas folhas metálicas da porta pneumática */
+.cutscene-porta {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 12px, transparent 12px 24px),
+    linear-gradient(180deg, #0b1220 0%, #131f35 50%, #090f1b 100%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.cutscene-porta-esq {
+  left: 0;
+  border-right: 4px solid var(--cor-fase);
+  box-shadow: inset -20px 0 40px rgba(0, 0, 0, 0.7);
+  transform: translateX(-102%);
+}
+
+.cutscene-porta-dir {
+  right: 0;
+  border-left: 4px solid var(--cor-fase);
+  box-shadow: inset 20px 0 40px rgba(0, 0, 0, 0.7);
+  transform: translateX(102%);
+}
+
+.cutscene.fechada .cutscene-porta-esq,
+.cutscene.fechada .cutscene-porta-dir {
+  transform: translateX(0);
+}
+
+.cutscene.aberta .cutscene-porta-esq {
+  transform: translateX(-102%);
+}
+
+.cutscene.aberta .cutscene-porta-dir {
+  transform: translateX(102%);
+}
+
+/* Barras de cinema (letterbox) */
+.cutscene-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: #000;
+  z-index: 3;
+  transition: transform 0.45s ease;
+}
+
+.cutscene-barra-topo { top: 0; transform: translateY(-100%); }
+.cutscene-barra-base { bottom: 0; transform: translateY(100%); }
+.cutscene.fechada .cutscene-barra-topo,
+.cutscene.fechada .cutscene-barra-base { transform: translateY(0); }
+
+.cutscene-conteudo {
+  position: relative;
+  z-index: 2;
+  width: min(720px, 90vw);
+  padding: 28px 32px;
+  text-align: center;
+  background: rgba(7, 11, 20, 0.92);
+  border: 2px solid var(--cor-fase);
+  border-radius: 10px;
+  box-shadow: 0 0 40px -10px var(--cor-fase);
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.cutscene.mostra-texto .cutscene-conteudo {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cutscene-tag {
+  font-size: 0.78rem;
+  letter-spacing: 2.5px;
+  color: var(--cor-fase);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.cutscene-titulo {
+  font-size: 2rem;
+  color: #fff;
+  text-shadow: 0 0 14px var(--cor-fase);
+  margin-bottom: 6px;
+}
+
+.cutscene-subtitulo {
+  font-size: 1rem;
+  color: var(--texto-suave);
+  margin-bottom: 18px;
+}
+
+.cutscene-progresso-wrap {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.cutscene-progresso {
+  height: 100%;
+  width: 0%;
+  background: var(--cor-fase);
+  box-shadow: 0 0 12px var(--cor-fase);
+}
+
+.cutscene-log {
+  min-height: 1.5em;
+  font-size: 0.92rem;
+  color: var(--verde);
+  letter-spacing: 0.5px;
+}
+
+.cutscene-extra {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--verde);
+  background: rgba(57, 255, 20, 0.1);
+  border-radius: 6px;
+  color: var(--verde);
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.cutscene-pular {
+  position: absolute;
+  right: 22px;
+  bottom: 56px;
+  z-index: 4;
+  opacity: 0.85;
+}
+
+.cutscene-pular:hover {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+  .console-bloco {
+    padding: 18px;
+  }
+  .controles-grade {
+    grid-template-columns: 1fr;
+  }
+  .cutscene-titulo {
+    font-size: 1.4rem;
+  }
+}
+
+
+/* =========================================================
+   18. TERMINAL CRT INDUSTRIAL (SIGNALIS / ALIEN: ISOLATION)
+   Paleta preto profundo, cinza escuro e vermelho alerta #FF1E1E
+   ========================================================= */
+.tela-terminal {
+  --vermelho-alerta: #FF1E1E;
+  --cor-fase: #FF1E1E;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 48px;
+  background:
+    radial-gradient(circle at 20% 45%, rgba(255, 30, 30, 0.08), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 64px),
+    #050608;
+  color: #cfd6df;
+  overflow: hidden;
+}
+
+.tela-terminal.ativa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+}
+
+/* Vinheta escura nas bordas */
+.crt-vinheta {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.85) 100%);
+}
+
+/* Granulação (noise) sutil de CRT */
+.crt-noise {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: noise-passo 0.35s steps(2) infinite;
+}
+
+@keyframes noise-passo {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(-1%, 1%); }
+  100% { transform: translate(1%, -1%); }
+}
+
+.efeitos-leves .crt-noise { display: none; }
+
+.term-topo,
+.term-corpo,
+.term-rodape {
+  position: relative;
+  z-index: 3;
+}
+
+.term-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  letter-spacing: 2px;
+  color: #8a94a0;
+  text-transform: uppercase;
+}
+
+.term-sys {
+  color: #d6dde6;
+  font-weight: bold;
+}
+
+.rec-ponto {
+  color: var(--vermelho-alerta);
+  text-shadow: 0 0 8px var(--vermelho-alerta);
+  animation: piscar 1.1s steps(2, start) infinite;
+}
+
+.term-corpo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 28px 0;
+}
+
+.term-bloco-esq {
+  max-width: 680px;
+  text-align: left;
+}
+
+.term-alerta {
+  font-size: 0.78rem;
+  letter-spacing: 2.5px;
+  color: var(--vermelho-alerta);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.term-titulo {
+  font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: 4px;
+  color: #f1f4f8;
+  text-shadow: 0 0 18px rgba(255, 30, 30, 0.35);
+  margin-bottom: 6px;
+}
+
+.term-subtitulo {
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-weight: normal;
+  letter-spacing: 3px;
+  color: var(--vermelho-alerta);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.term-desc {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  color: #7d8794;
+  margin-bottom: 30px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(255, 30, 30, 0.55);
+}
+
+/* Lista vertical limpa de terminal */
+.term-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.term-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 4px;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  font-family: inherit;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b7c0cc;
+  cursor: pointer;
+  transition: color 0.12s ease, padding-left 0.15s ease, border-color 0.15s ease;
+}
+
+.term-btn::before {
+  content: '[ > ]';
+  color: var(--vermelho-alerta);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.12s ease, transform 0.15s ease;
+}
+
+.term-btn-primario {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.term-btn:hover,
+.term-btn:focus-visible {
+  outline: none;
+  color: var(--vermelho-alerta);
+  border-left-color: var(--vermelho-alerta);
+  padding-left: 14px;
+  text-shadow: 0 0 10px rgba(255, 30, 30, 0.65);
+  background: linear-gradient(90deg, rgba(255, 30, 30, 0.12), transparent 85%);
+  animation: term-glitch 0.22s steps(2) 1;
+}
+
+.term-btn:hover::before,
+.term-btn:focus-visible::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes term-glitch {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-2px, 1px); text-shadow: 2px 0 #ff1e1e, -2px 0 #00e5ff; }
+  50%  { transform: translate(2px, -1px); }
+  75%  { transform: translate(-1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+.term-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  letter-spacing: 1.2px;
+  color: #646e7a;
+}
+
+/* Modais quando abertos no tema industrial */
+.modal-industrial {
+  --cor-fase: #FF1E1E;
+  background: #0a0c10;
+  border: 1px solid #FF1E1E;
+  box-shadow: 0 0 32px -10px rgba(255, 30, 30, 0.45);
+}
+
+@media (max-width: 640px) {
+  .tela-terminal {
+    padding: 18px 20px;
+  }
+  .term-btn {
+    font-size: 0.92rem;
+    letter-spacing: 1.2px;
+  }
+}
+
+
+/* =========================================================
+   19. CUTSCENES DE CÂMERA / TERMINAL (OUTLAST / SOMA)
+   ========================================================= */
+.cutscene {
+  cursor: pointer;
+}
+
+/* Fundo escuro com grade que faz zoom lento */
+.cutscene-bg {
+  position: absolute;
+  inset: -6%;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 30, 30, 0.08), rgba(5, 6, 8, 0.95) 65%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 44px),
+    #040507;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.cutscene.mostra-texto .cutscene-bg {
+  opacity: 1;
+  animation: cam-zoom 12s ease-out forwards;
+}
+
+@keyframes cam-zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.09); }
+}
+
+/* Interferência de sinal (estática + flashes de glitch em cenas de tensão) */
+.cutscene-estatica {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px);
+}
+
+.cutscene.mostra-texto .cutscene-estatica {
+  opacity: 0.35;
+}
+
+.cutscene.mostra-texto.tensao .cutscene-estatica {
+  animation: cam-interferencia 3.2s steps(2) infinite;
+}
+
+@keyframes cam-interferencia {
+  0%, 88%, 100% { opacity: 0.35; transform: translate(0, 0); filter: none; }
+  89% { opacity: 0.85; transform: translate(-4px, 1px); background-color: rgba(255, 30, 30, 0.09); }
+  91% { opacity: 0.25; transform: translate(4px, -1px); }
+  93% { opacity: 0.9; transform: translate(-2px, 0); background-color: rgba(0, 229, 255, 0.07); }
+  95% { opacity: 0.35; transform: translate(0, 0); }
+}
+
+.cutscene.mostra-texto.tensao .cutscene-titulo {
+  animation: aberra-croma 3.2s steps(2) infinite;
+}
+
+@keyframes aberra-croma {
+  0%, 88%, 100% { text-shadow: 0 0 14px var(--cor-fase); }
+  90% { text-shadow: -3px 0 #ff1e1e, 3px 0 #00e5ff; }
+  93% { text-shadow: 3px 0 #ff1e1e, -2px 0 #00e5ff; }
+}
+
+/* Moldura de câmera de segurança */
+.cam-overlay {
+  position: absolute;
+  inset: 20px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.cutscene.mostra-texto .cam-overlay {
+  opacity: 1;
+}
+
+.cam-canto {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: rgba(255, 255, 255, 0.55);
+  border-style: solid;
+}
+
+.cam-tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.cam-tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.cam-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.cam-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+.cam-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  color: #cfd6df;
+}
+
+.cam-relogio {
+  color: #8a94a0;
+  font-size: 0.8rem;
+}
+
+/* Conteúdo central mais limpo */
+.cutscene-conteudo {
+  z-index: 4;
+  background: rgba(5, 6, 8, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 4px solid var(--cor-fase);
+  margin-bottom: 84px;
+}
+
+/* Caixa de legendas na parte inferior */
+.cutscene-legenda-box {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  width: min(860px, 90vw);
+  z-index: 5;
+  padding: 16px 20px;
+  background: rgba(5, 6, 8, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 2px solid var(--cor-fase);
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.cutscene.mostra-texto .cutscene-legenda-box {
+  opacity: 1;
+}
+
+.cutscene-legenda-box .cutscene-log {
+  min-height: 2.8em;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #eef3f8;
+  margin-bottom: 10px;
+}
+
+.cutscene-controles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.74rem;
+  letter-spacing: 1.5px;
+  color: #8a94a0;
+}
+
+.cutscene-controles .cutscene-pular {
+  position: static;
+  opacity: 0.9;
+  border-color: rgba(255, 30, 30, 0.65);
+  color: #ff6b6b;
+}
+
+.cutscene-controles .cutscene-pular:hover {
+  background: #FF1E1E;
+  color: #000;
+  box-shadow: 0 0 14px #FF1E1E;
+}
+
+@media (max-width: 640px) {
+  .cam-overlay { inset: 10px; }
+  .cam-topo { font-size: 0.72rem; padding: 8px 10px; }
+  .cutscene-legenda-box { bottom: 20px; padding: 12px 14px; }
+}
+
+
+/* =========================================================
+   20. TELAS FINAIS (VITÓRIA / DERROTA) & CRÉDITOS CINEMA
+   ========================================================= */
+.term-final-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.term-relatorio {
+  background: rgba(10, 14, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 3px solid var(--cor-fase);
+  border-radius: 6px;
+  padding: 20px 24px;
+}
+
+.term-relatorio .estatisticas {
+  max-width: 100%;
+  margin: 10px 0 0;
+}
+
+/* Vitória: fade-in suave com tom de alívio tenso */
+.tela-vitoria-term {
+  --cor-fase: var(--verde);
+  --vermelho-alerta: var(--verde);
+}
+
+.tela-vitoria-term.ativa {
+  animation: vitoria-fade 1.1s ease-out;
+}
+
+@keyframes vitoria-fade {
+  from { opacity: 0; filter: brightness(1.3); }
+  to   { opacity: 1; filter: brightness(1); }
+}
+
+.term-alerta-ok { color: var(--verde); }
+.tela-vitoria-term .term-subtitulo { color: var(--verde); }
+.tela-vitoria-term .term-desc { border-left-color: rgba(57, 255, 20, 0.55); }
+.tela-vitoria-term .term-titulo { text-shadow: 0 0 18px rgba(57, 255, 20, 0.35); }
+
+/* Derrota: transição brusca com glitch + vinheta vermelho-sangue */
+.tela-derrota-term.ativa {
+  animation: derrota-glitch 0.45s steps(2) 1;
+}
+
+@keyframes derrota-glitch {
+  0%   { opacity: 0; transform: translate(-8px, 3px); filter: saturate(3) contrast(1.8); }
+  25%  { opacity: 1; transform: translate(6px, -4px); filter: hue-rotate(30deg); }
+  50%  { transform: translate(-4px, 2px); filter: saturate(2.2); }
+  75%  { transform: translate(3px, -1px); }
+  100% { opacity: 1; transform: translate(0, 0); filter: none; }
+}
+
+.crt-vinheta-sangue {
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(160, 0, 0, 0.65) 85%, rgba(60, 0, 0, 0.95) 100%);
+}
+
+/* Créditos estilo cinema */
+.tela-creditos-cinema {
+  --cor-fase: #FF1E1E;
+}
+
+.creditos-palco {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.creditos-rolagem {
+  width: min(680px, 90vw);
+  text-align: center;
+  padding: 20px 0 80px;
+}
+
+.creditos-rolagem.rolando {
+  animation: rolar-creditos 24s linear forwards;
+}
+
+@keyframes rolar-creditos {
+  from { transform: translateY(65vh); }
+  to   { transform: translateY(-20%); }
+}
+
+.cred-kicker {
+  font-size: 0.85rem;
+  letter-spacing: 4px;
+  color: #FF1E1E;
+  margin-bottom: 6px;
+}
+
+.cred-titulo {
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  color: #f1f4f8;
+  margin-bottom: 36px;
+}
+
+.cred-bloco {
+  margin-bottom: 28px;
+}
+
+.cred-bloco h3 {
+  font-size: 0.85rem;
+  letter-spacing: 2.5px;
+  color: #FF1E1E;
+  margin-bottom: 8px;
+}
+
+.cred-bloco p {
+  font-size: 1rem;
+  color: #d6dde6;
+  line-height: 1.6;
+}
+
+.cred-fim {
+  margin-top: 40px;
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  color: #646e7a;
+}
+
+@media (max-width: 900px) {
+  .term-final-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+
+/* =========================================================
+   21. HUD FLUTUANTE SOBRE O CANVAS (KATANA ZERO / DEAD CELLS)
+   ========================================================= */
+.palco-full {
+  position: relative;
+}
+
+.hud-flutuante {
+  position: absolute;
+  top: 10px;
+  z-index: 12;
+  pointer-events: none;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 2px solid var(--cor-fase);
+  border-radius: 8px;
+  padding: 8px 10px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+.hud-flt-esq {
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hud-flt-dir {
+  right: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.flt-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flt-rotulo {
+  font-size: 0.62rem;
+  letter-spacing: 1.5px;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+}
+
+.flt-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.flt-val {
+  font-size: 0.92rem;
+  color: var(--cor-fase);
+}
+
+.flt-val.limpa { color: var(--verde); }
+
+.slots-flutuantes {
+  display: flex;
+  gap: 6px;
+}
+
+.slots-flutuantes .slot {
+  width: 44px;
+  height: 44px;
+  aspect-ratio: auto;
+}
+
+.slots-flutuantes .slot-icone { font-size: 1.15rem; }
+.slots-flutuantes .slot-municao { font-size: 0.56rem; bottom: 2px; }
+.slots-flutuantes .slot-tecla { font-size: 0.55rem; top: 2px; left: 4px; }
+
+.flt-dica {
+  font-size: 0.62rem;
+  letter-spacing: 0.8px;
+  color: var(--texto-suave);
+}
+
+@media (max-width: 720px) {
+  .hud-flutuante {
+    top: 6px;
+    padding: 5px 7px;
+  }
+  .hud-flt-esq { left: 6px; }
+  .hud-flt-dir { right: 6px; gap: 8px; }
+  .slots-flutuantes .slot { width: 34px; height: 34px; }
+  .flt-dica { display: none; }
+}
+
+
+/* =========================================================
+   22. TELA CHEIA 100%, HUD TOPO TRANSLÚCIDO, BALÃO & MODO DEV
+   ========================================================= */
+#tela-jogo.ativa {
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.sala-fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: 100% !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #05070d !important;
+}
+
+.sala-fullscreen::before { display: none; }
+
+.sala-fullscreen .palco-full {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+}
+
+.sala-fullscreen .crt {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sala-fullscreen #canvas-jogo {
+  border: none;
+  box-shadow: none;
+}
+
+/* HUD Superior Centro Translúcido */
+.hud-flt-topo {
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.flt-cadeados {
+  display: flex;
+  gap: 3px;
+  font-size: 0.95rem;
+}
+
+.flt-botoes {
+  display: flex;
+  gap: 6px;
+}
+
+.flt-botoes .btn-pequeno {
+  padding: 4px 9px;
+  font-size: 0.75rem;
+}
+
+/* HUD Direito ajustado para mostrar nome da sala + stats */
+.hud-flt-dir {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.flt-sala-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.flt-sala-nome {
+  font-size: 0.85rem;
+  color: #fff;
+  text-shadow: 0 0 8px var(--cor-fase);
+}
+
+.flt-dir-stats {
+  display: flex;
+  gap: 12px;
+}
+
+/* Balão contextual de narrativa no topo */
+.balao-narrativa {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  z-index: 11;
+  max-width: min(680px, 86vw);
+  padding: 8px 16px;
+  background: rgba(7, 11, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 3px solid var(--cor-fase);
+  border-radius: 8px;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.balao-narrativa.visivel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.mensagem-balao {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--texto);
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* Modo Desenvolvedor */
+.term-btn-dev {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #6d7785;
+  letter-spacing: 1.5px;
+}
+
+.dev-lista-fases {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dev-fase-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 14px;
+}
+
+.dev-fase-btn small {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.dev-fase-btn:hover small {
+  color: #111;
+}
+
+@media (max-width: 1100px) {
+  .hud-flt-topo { top: 6px; gap: 8px; padding: 5px 10px; }
+  .hud-flt-esq { top: 58px; }
+  .hud-flt-dir { top: 58px; }
+  .balao-narrativa { top: 122px; }
+}
