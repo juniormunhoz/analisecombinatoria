@@ -21,7 +21,6 @@
    - [Fase 3: Arranjo Simples](#fase-3--cofre-de-credenciais-arranjo-simples)
    - [Fase 4: Combinação Simples](#fase-4--laboratório-de-criptografia-combinação-simples)
    - [Fase 5: Restrições e Casos Especiais](#fase-5--núcleo-central-restrições-e-casos-especiais)
-10. [Dicas para a Apresentação do Trabalho](#-dicas-para-a-apresentação-do-trabalho)
 
 ---
 
