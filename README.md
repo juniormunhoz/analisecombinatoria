@@ -1,169 +1,227 @@
 # 🔐 Operação Enigma: A Fuga do Laboratório Quântico
-### Jogo Educacional em Estilo Escape Room focado em Análise Combinatória
+### Jogo Educacional 2D de Ação, Plataforma e Escape Room focado em Análise Combinatória
 **Projeto do 1º Ano — Bacharelado em Sistemas de Informação**  
-**Disciplinas:** Matemática Discreta e Desenvolvimento Web  
-**Tecnologias:** HTML5, CSS3 e JavaScript Puro (Vanilla JS) — *Sem frameworks ou bibliotecas externas*.
+**Disciplina:** Matemática Discreta  
+**Autores:** Junior Munhoz & Lucas Henrique  
+**Tecnologias:** HTML5 (Canvas 2D), CSS3 (CRT/Terminal) e JavaScript Puro (Vanilla JS) — *Sem frameworks, bibliotecas ou arquivos de imagem/áudio externos*.
 
 ---
 
 ## 🧭 Sumário
 1. [Sobre o Projeto](#-sobre-o-projeto)
-2. [História e Narrativa](#-história-e-narrativa)
-3. [Como Funciona o Jogo (Regras)](#-como-funciona-o-jogo-regras)
-4. [Estrutura dos Arquivos](#-estrutura-dos-arquivos)
-5. [Como o Código foi Construído](#-como-o-código-foi-construído)
-6. [Efeitos Sonoros com Web Audio API](#-efeitos-sonoros-com-web-audio-api)
-7. [Como Jogar no seu Computador](#-como-jogar-no-seu-computador)
-8. [Como Publicar no GitHub Pages](#-como-publicar-no-github-pages)
-9. [Gabarito Completo com as 50 Questões e Resoluções](#-gabarito-completo-com-as-50-questões-e-resoluções)
-   - [Fase 1: Princípio Fundamental da Contagem (PFC)](#fase-1--sala-de-triagem-pfc)
-   - [Fase 2: Permutação Simples e com Repetição](#fase-2--sala-de-servidores-permutações)
-   - [Fase 3: Arranjo Simples](#fase-3--cofre-de-credenciais-arranjo-simples)
-   - [Fase 4: Combinação Simples](#fase-4--laboratório-de-criptografia-combinação-simples)
-   - [Fase 5: Restrições e Casos Especiais](#fase-5--núcleo-central-restrições-e-casos-especiais)
-10. [Dicas para a Apresentação do Trabalho](#-dicas-para-a-apresentação-do-trabalho)
+2. [História, Cutscenes e As 5 Salas](#-história-cutscenes-e-as-5-salas)
+3. [Dinâmicas do Jogo (Exploração, Combate e Enigmas)](#-dinâmicas-do-jogo-exploração-combate-e-enigmas)
+4. [Arsenal e Inimigos](#-arsenal-e-inimigos)
+5. [Controles e Recursos da Interface](#-controles-e-recursos-da-interface)
+6. [Estrutura do Projeto](#-estrutura-do-projeto)
+7. [Arquitetura Visual e Técnica](#-arquitetura-visual-e-técnica)
+8. [Áudio e Trilha Dinâmica (Web Audio API)](#-áudio-e-trilha-dinâmica-web-audio-api)
+9. [Como Jogar e Publicar](#-como-jogar-e-publicar)
+10. [Gabarito Completo com as 50 Questões e Resoluções](#-gabarito-completo-com-as-50-questões-e-resoluções)
+    - [Fase 1: Princípio Fundamental da Contagem (PFC)](#fase-1--sala-de-triagem-pfc)
+    - [Fase 2: Permutação Simples e com Repetição](#fase-2--sala-de-servidores-permutações)
+    - [Fase 3: Arranjo Simples](#fase-3--cofre-de-credenciais-arranjo-simples)
+    - [Fase 4: Combinação Simples](#fase-4--laboratório-de-criptografia-combinação-simples)
+    - [Fase 5: Restrições e Casos Especiais](#fase-5--núcleo-central-restrições-e-casos-especiais)
 
 ---
 
 ## 🎯 Sobre o Projeto
 
-O **Operação Enigma** é um jogo digital educativo criado para tornar o aprendizado de **Análise Combinatória** mais prático, visual e divertido. 
+O **Operação Enigma** é um jogo digital educativo em **2D** que combina **plataforma, combate contra defesas automatizadas e Escape Room** em uma estética retrô de terminal CRT industrial, criado para tornar o aprendizado de **Análise Combinatória** mais prático, dinâmico e envolvente.
 
-Em vez de apenas resolver exercícios em listas de papel, o jogador entra em um cenário de **Escape Room** onde precisa destravar portas eletrônicas, computadores e cofres resolvendo problemas matemáticos de contagem.
+Em cada uma das 5 câmaras do laboratório, o jogador precisa explorar o mapa 2D, coletar pistas teóricas em terminais, neutralizar as defesas de segurança com um arsenal progressivo de 4 armas e, com a sala limpa, decifrar códigos combinatórios no terminal da porta pneumática para avançar até a superfície.
 
 ### O que o jogo ensina na prática:
-- **PFC (Princípio Fundamental da Contagem):** multiplicar as opções de etapas que acontecem em sequência.
-- **Permutações:** anagramas, filas e trocas de ordem de todos os elementos (com e sem letras repetidas).
+- **PFC (Princípio Fundamental da Contagem):** multiplicar as opções de etapas independentes que acontecem em sequência.
+- **Permutações:** anagramas, filas e reorganizações de todos os elementos (simples e com repetição).
 - **Arranjos:** situações onde a **ordem faz diferença** (cargos, senhas ordenadas, pódios).
-- **Combinações:** situações onde a **ordem não importa** (grupos de pessoas, equipes, duplas, conexões de cabos).
-- **Problemas com restrições:** itens que precisam ficar juntos (método do bloco), pelo menos um (método do complementar) e casos separados.
+- **Combinações:** situações onde a **ordem não importa** (grupos, equipes, duplas, conexões de cabos, diagonais).
+- **Problemas com restrições:** elementos que precisam ficar juntos (método do bloco), "pelo menos um" (método do complementar), posições fixas e divisão em casos.
 
 ---
 
-## 🧪 História e Narrativa
+## 🧪 História, Cutscenes e As 5 Salas
 
-> *Você é um estagiário de TI que ficou preso no Laboratório de Pesquisas Quânticas após um teste com o reator falhar e o sistema de emergência trancar todas as portas.*  
-> *O suprimento de oxigênio do setor dura apenas 20 minutos. Cada porta está trancada por uma fechadura eletrônica que só aceita códigos gerados por cálculos combinatórios.*  
-> *Para escapar com vida, você precisa inspecionar os equipamentos de cada sala, resolver os enigmas e destrancar as portas até chegar à saída de emergência.*
+> *O computador quântico entrou em colapso e o protocolo de contenção selou todas as 5 câmaras do Laboratório Quântico.*  
+> *O suprimento de oxigênio dura apenas **30 minutos**. Além de enfrentar drones, sentinelas, torretas, anomalias e o núcleo de defesa, cada porta blindada exige códigos gerados por cálculos de Análise Combinatória.*  
+> *Neutralize as defesas de cada setor, acesse os terminais e quebre os 12 códigos antes que o oxigênio ou suas 5 vidas de acesso terminem.*
 
-### As 5 Salas do Complexo:
-1. **Fase 1 — Sala de Triagem (Fácil):**  
-   Identificação de crachás e amostras.  
-   *Objetivo:* **1 acerto** para abrir a primeira porta.
-2. **Fase 2 — Sala de Servidores (Básico):**  
-   Anagramas de sistemas operacionais e organização de racks.  
-   *Objetivo:* **2 acertos** para abrir a porta blindada.
-3. **Fase 3 — Cofre de Credenciais (Intermediário):**  
-   Senhas alfanuméricas e cargos de acesso ao sistema.  
-   *Objetivo:* **2 acertos** para destrancar a porta do cofre.
-4. **Fase 4 — Laboratório de Criptografia (Avançado):**  
-   Cálculo de chaves de segurança e equipes de cientistas.  
-   *Objetivo:* **3 acertos** para desativar a barreira criptografada.
-5. **Fase 5 — Núcleo Central / Saída (Difícil):**  
-   Desafios com restrições antes que o oxigênio termine.  
-   *Objetivo:* **4 acertos** para abrir a saída de emergência e vencer o jogo.
+### Cutscenes de Câmera de Segurança
+O jogo conta com transmissões modulares inspiradas em câmeras de segurança corrompidas (`CAM-00` na abertura, `CAM-02` a `CAM-05` nas transições de setor e `CAM-EXT` na evacuação final), com texto em efeito máquina de escrever, portas pneumáticas animadas, relógio corrompido e estática/aberração cromática nas fases de maior tensão. É possível avançar cada fala com `Clique`, `Espaço` ou `Enter`, ou pular a transmissão com `Esc`.
+
+### As 5 Câmaras do Complexo
+
+| Fase | Setor | Tema de Combinatória | Códigos | Defesas da Sala | Arma Liberada |
+| :---: | :--- | :--- | :---: | :--- | :--- |
+| **1** | **Sala de Triagem** *(Fácil)* | Princípio Fundamental da Contagem (PFC) | **1** | 3 Drones | ⚡ Pulso de energia *(inicial)* |
+| **2** | **Sala de Servidores** *(Básico)* | Permutação Simples e com Repetição | **2** | 3 Sentinelas, 1 Saltador, 1 Drone | 💥 Rajada dispersa |
+| **3** | **Cofre de Credenciais** *(Intermediário)* | Arranjo Simples | **2** | 3 Guardas, 2 Torretas, 1 Saltador | 💠 Railgun Laser |
+| **4** | **Laboratório de Criptografia** *(Avançado)* | Combinação Simples | **3** | 5 Glitches, 2 Saltadores | 💣 Lançador PEM |
+| **5** | **Núcleo Central** *(Difícil)* | Restrições e Casos Especiais | **4** | **Chefe do Núcleo**, 2 Drones, 1 Saltador | Arsenal completo (1–4) |
 
 ---
 
-## ⚖️ Como Funciona o Jogo (Regras)
+## 🕹️ Dinâmicas do Jogo (Exploração, Combate e Enigmas)
 
-- **Total de acertos para vencer:** São necessários **12 acertos** no total ($1 + 2 + 2 + 3 + 4 = 12$).
-- **Sistema de Vidas:** O jogador começa com **5 vidas** (❤️). Cada código incorreto desconta 1 vida. Se perder todas as vidas, o jogo termina em **Derrota**.
-- **Cronômetro de Oxigênio:** São **20 minutos** regressivos. Se o tempo zerar antes de sair da Fase 5, o jogador perde. Quando falta menos de 1 minuto, o relógio fica vermelho e toca bipes de alerta. O cronômetro é **pausado durante as transições de sala** para não prejudicar o jogador enquanto a porta abre.
-- **Objetos Interativos em cada Sala:**
-  - 📋 / 📝 / 🗝️ / 📖 / 📡 **Pistas:** Dicas teóricas deixadas no cenário com as fórmulas e conceitos daquela matéria.
-  - 💻 / 🗄️ / 🔐 / 🧮 / ⚛️ **Desafios:** Equipamentos que abrem as questões. Cada sala tem exatamente a quantidade de desafios necessária para abrir a porta.
-  - **Equipamentos Resolvidos:** Ao acertar o desafio de um equipamento, ele recebe a etiqueta verde **`RESOLVIDO ✓`** e não pode ser clicado novamente.
-  - 🚪 **Porta:** Mostra quantos códigos ainda faltam para destrancar a sala.
-- **Se errar uma questão:** O jogador perde 1 vida, mas **não perde os acertos que já conseguiu**. Uma nova questão inédita do mesmo assunto é sorteada para aquele equipamento e a tela mostra a explicação passo a passo para que o jogador aprenda com o erro.
-- **Sorteio sem repetição:** O jogo nunca repete uma questão já jogada durante a mesma partida.
-- **Botão Jogar Novamente:** Permite reiniciar a qualquer momento nas telas de vitória ou derrota, zerando vidas, acertos e o relógio.
+### Fluxo de cada Câmara
+1. **Exploração 2D e Pistas:** Atravesse blocos sólidos e plataformas finas (subindo por baixo ou descendo com `S`/`↓`). Aproxime-se dos **terminais de pista** espalhados pelo mapa e pressione `E` para ler anotações com fórmulas e dicas teóricas daquela fase.
+2. **Combate e Limpeza da Sala:** Enquanto houver inimigos ativos na câmara, a luz de alarme pulsa em vermelho e o terminal ao lado da porta permanece **bloqueado**. Derrote todos os inimigos para deixar a sala **limpa** (luz verde) e liberar o terminal de saída.
+3. **Terminal de Códigos (Enigmas Combinatórios):** Com a sala limpa, vá até o console junto à porta e aperte `E`. As questões da fase são apresentadas em sequência até destravar todos os cadeados da sala ($1 + 2 + 2 + 3 + 4 = 12$ acertos no total).
+4. **Abertura da Porta e Transição:** Ao concluir o último código da sala, a porta pneumática de duas folhas se abre no cenário com efeitos de luz e partículas, iniciando a cutscene para a próxima câmara.
+
+### Dois Sistemas de Sobrevivência Independentes
+- **Integridade do Traje — HP (5 pontos):** Representa a vida em combate. Levar tiros ou encostar em inimigos consome HP (com recuo e breve invulnerabilidade). Se o HP chegar a **0**, o jogador **não perde vidas das questões**: a câmara atual é reiniciada na entrada (preservando as pistas já lidas) com uma penalidade visível de **−30 segundos** no oxigênio.
+- **Vidas de Acesso — ❤️ (5 tentativas):** Exclusivas para os desafios de Análise Combinatória. Cada resposta errada desconta 1 vida, exibe a resolução passo a passo para aprendizado e sorteia uma nova questão inédita do mesmo tema (sem perder os acertos já conquistados). Zerar as 5 vidas encerra a partida em **Derrota**.
+
+### Cronômetro de Oxigênio e Banco de Questões
+- **Oxigênio (30:00):** Cronômetro regressivo que fica vermelho abaixo de 1 minuto e emite bipes de alerta nos últimos 10 segundos. Pausa automaticamente durante o menu de pausa, transições de sala, cutscenes e quando a aba do navegador perde o foco.
+- **Sorteio sem repetição:** O banco possui **50 questões** (10 por fase). As questões sorteadas nunca se repetem na mesma partida e as 4 alternativas são embaralhadas a cada exibição (algoritmo Fisher-Yates).
 
 ---
 
-## 📂 Estrutura dos Arquivos
+## 🔫 Arsenal e Inimigos
 
-O projeto foi dividido em apenas 4 arquivos principais, fáceis de entender e de manter:
+### Arsenal Progressivo (Slots `1`–`4`)
+Cada arma possui carregador próprio, cadência e efeito sonoro distinto. Ao esvaziar o carregador, a recarga inicia automaticamente — ou pode ser acionada a qualquer momento com `R`.
+
+| Tecla | Arma | Liberação | Carregador | Recarga | Comportamento |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **`1`** | ⚡ **Pulso de energia** | Fase 1 | 8 | 1,1 s | Disparo rápido em linha reta (dano 1). |
+| **`2`** | 💥 **Rajada dispersa** | Fase 2 | 4 | 1,5 s | Dispara 3 estilhaços em leque de curto alcance (dano 1 cada). |
+| **`3`** | 💠 **Railgun Laser** | Fase 3 | 4 | 1,9 s | Feixe laser instantâneo que atravessa múltiplos inimigos (dano 2). |
+| **`4`** | 💣 **Lançador PEM** | Fase 4 | 3 | 2,2 s | Granada em arco parabólico que explode em área (raio 52 px), causa dano 2 e **paralisa** inimigos por 1,5 s. |
+
+### Os 7 Tipos de Inimigo
+- **Drone** (`2 HP`): voa em patrulha horizontal e acelera ao detectar o jogador por perto.
+- **Sentinela** (`3 HP`): patrulha o piso e passa a perseguir o jogador ao avistá-lo (respeitando bordas de plataformas).
+- **Guarda** (`4 HP`): avança devagar, carrega o canhão com brilho de aviso e dispara em linha reta.
+- **Torreta** (`4 HP`): unidade fixa que mira diretamente no jogador e dispara após sinal luminoso.
+- **Saltador** (`3 HP`): agacha para sinalizar o ataque e salta sobre o jogador, alcançando inclusive plataformas elevadas.
+- **Glitch** (`2 HP`): dispara tiros mirados, fica intangível ao desaparecer e se teletransporta para outros pontos da câmara.
+- **Chefe do Núcleo** (`24 HP`): guardião da Fase 5; alterna entre leques de 3 tiros mirados e ondas rasteiras no chão (que exigem salto) e entra em **Fase 2** mais rápida ao atingir metade da vida.
+
+---
+
+## ⌨️ Controles e Recursos da Interface
+
+### Controles
+| Ação | Tecla / Comando |
+| :--- | :--- |
+| Mover | `A` / `D` ou `←` / `→` |
+| Pular *(altura variável, coyote time e jump buffer)* | `W`, `↑` ou `Espaço` |
+| Descer de plataforma fina | `S` ou `↓` |
+| Atirar | `J` ou `Clique esquerdo` no canvas |
+| Recarregar arma | `R` |
+| Trocar de arma | `1` a `4` |
+| Interagir com terminais de pista e terminal da porta | `E` |
+| Responder no painel de questões | `A`–`D` ou `1`–`4` (`Enter`/`Espaço` avança · `Esc` fecha) |
+| Pausar / Retomar | `Esc` ou `P` |
+| Modo Debug *(FPS, hitboxes, spawns; habilita `N` próxima sala e `K` limpar sala)* | `F3` |
+
+### Telas, Modais e Recursos Extras
+- **HUD Flutuante Translúcido:** Exibe em tempo real fase, códigos da sala, total de códigos, vidas (❤️), oxigênio, cadeados da porta, integridade (HP), arsenal com barra de recarga, inimigos restantes, pistas lidas e armas liberadas, além de balões contextuais de narrativa.
+- **Painel de Controle (Configurações):** Ajuste de volume global (salvo no `localStorage`), botão som/mudo e alternância entre **Efeitos completos** e **Efeitos leves** (que também ativa automaticamente caso o FPS caia abaixo de 40 por mais de 4 segundos).
+- **Modo Desenvolvedor (Selecionar Fase):** Acessível no menu principal para iniciar direto em qualquer uma das 5 fases com as armas correspondentes já desbloqueadas.
+- **Banco de Questões (Gabarito):** Modal interativo no menu principal com todas as 50 questões expansíveis e suas resoluções passo a passo.
+- **Relatório Final e Créditos:** Telas de Vitória e Derrota com estatísticas detalhadas (códigos, erros, tempo de fuga, oxigênio restante, inimigos derrotados, precisão dos tiros e vezes que a integridade zerou) e tela de créditos com rolagem estilo cinema.
+
+---
+
+## 📂 Estrutura do Projeto
 
 ```text
-projetoanalise/
-├── index.html       # Telas do jogo, botões, modais e barra superior (HUD)
-├── style.css        # Visual escuro com cores por fase, animações e responsividade
-├── questions.js     # Banco de dados com as 50 questões, alternativas e resoluções
-├── script.js        # Lógica do jogo (estado, sorteio, cronômetro, áudio e cliques)
-└── README.md        # Documentação do trabalho e gabarito completo
+analisecombinatoria/
+├── index.html                  # Telas (menu CRT, jogo, vitória, derrota, créditos), HUD e modais
+├── css/
+│   └── style.css               # Visual terminal CRT industrial, cores por fase, HUD e animações
+├── js/
+│   ├── config.js               # Constantes de fases, física/canvas, combate e tabela das 4 armas
+│   ├── audio.js                # Sintetizador Web Audio API (3 trilhas dinâmicas + SFX de combate/UI)
+│   ├── game.js                 # Estado da partida, HUD, desafios, cutscenes, pausa e eventos
+│   ├── data/
+│   │   ├── questions.js        # Banco de dados com as 50 questões, alternativas e resoluções
+│   │   ├── rooms.js            # Metadados das 5 salas, pistas teóricas e módulos de desafio
+│   │   ├── mapas.js            # Tilemaps ASCII das 5 câmaras (blocos, plataformas, terminais e spawns)
+│   │   ├── arte.js             # Sprites em pixel art definidos em matrizes de texto
+│   │   └── cutscenes.js        # Roteiro modular das transmissões de câmera (abertura, transições e final)
+│   ├── engine/
+│   │   ├── loop.js             # Game loop com passo de tempo fixo (60 Hz)
+│   │   ├── input.js            # Mapeamento desacoplado de teclado e mouse
+│   │   ├── tela.js             # Escala inteira pixelada do canvas (resolução interna 480×270)
+│   │   ├── camera.js           # Câmera suave com antecipação de direção e limites do mapa
+│   │   ├── corpo.js            # Física base de colisão AABB (blocos sólidos e plataformas finas)
+│   │   ├── mapa.js             # Leitor de tilemap, cache de cenário e checagem de linha de visão
+│   │   └── mundo.js            # Orquestrador da cena 2D (combate, projéteis, feixes, ondas PEM, partículas e luz)
+│   ├── entities/
+│   │   ├── jogador.js          # Movimentação, pulo (coyote time/buffer), armas, recarga e animações
+│   │   ├── inimigo.js          # IA e renderização dos 7 tipos de inimigo (incluindo Chefe de 2 fases)
+│   │   └── projetil.js         # Projéteis do jogador (pulso, rajada, granada PEM) e dos inimigos
+│   ├── render/
+│   │   ├── pixelart.js         # Conversão de matrizes de texto em sprites recoloridos pela fase
+│   │   ├── sprites.js          # Geração e cache de todos os quadros de animação (esquerda/direita/flash)
+│   │   ├── cenarios.js         # Tiles texturizados, fundos em parallax por sala e partículas ambientais
+│   │   └── iluminacao.js       # Camada de escuridão dinâmica furada por fontes de luz (e modo leve)
+│   └── ui/
+│       └── gabarito.js         # Montagem automática do modal do Banco de Questões
+├── ROTEIRO.md                  # Checklist de etapas do desenvolvimento da versão 2D
+├── README.md                   # Documentação completa do projeto e gabarito das 50 questões
+├── versao-javascript-legado/   # 1ª versão web (Escape Room point-and-click em JS puro)
+└── versao-python/              # Versão simplificada em Python (Tkinter + PyScript)
 ```
 
 ---
 
-## 🛠️ Como o Código foi Construído
+## 🛠️ Arquitetura Visual e Técnica
 
-Para facilitar a explicação na apresentação do 1º ano, o código foi feito de forma direta e limpa:
-
-1. **Apenas HTML5, CSS3 e JavaScript Puro (Vanilla JS):**  
-   Não usamos React, Bootstrap, Tailwind ou pacotes externos. Isso garante que qualquer pessoa possa abrir o projeto sem precisar instalar nada e que cada linha de código seja fácil de explicar.
-2. **Variáveis de Estado Claras:**  
-   No início do `script.js`, guardamos o estado da partida em variáveis simples:
-   - `faseAtual`: número de 1 a 5 indicando a sala.
-   - `acertosFase`: acertos conquistados na sala atual.
-   - `acertosTotais`: acertos somados no jogo (de 0 a 12).
-   - `vidas`: quantidade de vidas restantes (de 5 a 0).
-   - `tempoRestante`: segundos restantes no cronômetro.
-   - `questoesUsadas`: lista com os números das questões já jogadas para não repetir.
-   - `botaoDesafioAtual`: guarda qual botão de equipamento foi clicado para marcá-lo como `RESOLVIDO ✓` ao acertar.
-3. **Manipulação Simples do DOM:**  
-   Usamos métodos padrão como `document.getElementById()`, `document.querySelectorAll()`, `addEventListener()` e classes CSS (`.classList.add()`, `.classList.remove()`).
-4. **Cores Dinâmicas no CSS:**  
-   Criamos uma variável CSS `--cor-fase`. Quando o jogador avança de fase, o JavaScript só muda a classe da tela (ex: de `.fase-1` para `.fase-2`), e todas as bordas, títulos e sombras mudam de cor automaticamente.
+1. **Zero Dependências e Zero Assets Externos:**  
+   Todo o jogo roda com **HTML5, CSS3 e JavaScript puro**. Não há arquivos `.png`, `.mp3` ou bibliotecas externas: sprites, blocos, fundos em parallax, partículas e áudio são gerados diretamente por código.
+2. **Motor 2D com Passo Fixo (60 FPS):**  
+   A simulação física roda com `PASSO_FIXO = 1/60 s` em `js/engine/loop.js`, garantindo movimentação e pulo consistentes em monitores de 60 Hz, 144 Hz ou máquinas mais lentas.
+3. **Pixel Art Procedural e Resolução Retrô:**  
+   O mundo é renderizado em `480×270` e escalado de forma nítida (`image-rendering: pixelated`). As matrizes de texto em `js/data/arte.js` são compiladas uma única vez por cor de fase (`Sprites.obter(cor)`) e mantidas em cache.
+4. **Iluminação Dinâmica, Parallax e Efeito CRT:**  
+   Cada sala gera um fundo próprio com rolagem em camadas (parallax), partículas climáticas (poeira, vapor, código caindo, brasas) e escuridão dinâmica recortada pelas luzes do astronauta, disparos, inimigos, terminais e porta. No modo **Efeitos leves**, essas camadas pesadas são substituídas por um escurecimento simples para manter a fluidez em dispositivos mais modestos.
+5. **Cores Dinâmicas por Fase:**  
+   A variável CSS `--cor-fase` altera automaticamente toda a paleta da interface, dos terminais, das partículas e dos detalhes da armadura conforme o jogador avança da Fase 1 à Fase 5.
 
 ---
 
-## 🔊 Efeitos Sonoros com Web Audio API
+## 🔊 Áudio e Trilha Dinâmica (Web Audio API)
 
-Em vez de usar arquivos `.mp3` pesados (que poderiam quebrar links no GitHub Pages), o jogo usa a **Web Audio API**, que já vem embutida no próprio navegador:
-- Criamos um sintetizador simples com a função `tocarNota(frequencia, duracao, tipoOnda, volume)`.
-- O navegador gera os sons na hora usando pequenos osciladores digitais:
-  - **Clique:** som curto em onda quadrada.
-  - **Acerto:** arpejo alegre subindo 4 notas.
-  - **Erro:** som grave de alarme avisando o código inválido.
-  - **Porta abrindo:** batida grave com som eletrônico de liberação.
-  - **Bipe dos 10 segundos finais:** aviso sonoro a cada segundo quando o oxigênio está no fim.
-  - **Vitória e Derrota:** melodias sintetizadas ao concluir a partida.
-- Inclui um botão funcional **"🔊 Som / 🔇 Mudo"** para quem preferir jogar em silêncio.
+Todo o áudio é sintetizado em tempo real no navegador via **Web Audio API** (`js/audio.js`), combinando osciladores, filtros passa-baixa/passa-faixa, *pitch sweeps* e ruído branco filtrado:
 
----
-
-## 🚀 Como Jogar no seu Computador
-
-Você não precisa instalar Node.js nem programas complexos.
-
-### Opção 1: Abrir direto no navegador (Mais rápido)
-1. Abra a pasta do projeto no explorador de arquivos do seu computador.
-2. Dê dois cliques no arquivo `index.html`.
-3. O jogo vai abrir direto no Chrome, Edge, Firefox ou Safari.
-
-### Opção 2: Usar um servidor local simples
-Se você usa o VS Code:
-- Clique com o botão direito sobre o arquivo `index.html` e escolha **"Open with Live Server"**.
-
-Ou pelo terminal (com Python):
-```bash
-python3 -m http.server 8000
-```
-E acesse no navegador: `http://localhost:8000`
+- **3 Trilhas Synthwave / Cyberpunk Dinâmicas:**
+  - **Trilha 1 (Fases 1–2):** Synthwave atmosférico/investigativo (`105 BPM`, Lá menor).
+  - **Trilha 2 (Fases 3–4):** Cyberpunk tenso (`124 BPM`, Fá# menor).
+  - **Trilha 3 (Fase 5 / Chefe):** Clímax urgente no Núcleo (`138 BPM`, Mi menor).
+- **Efeitos Sonoros Procedurais:**
+  - Disparos exclusivos para cada arma (Pulso, Rajada, Railgun Laser e Lançador/Explosão PEM), impacto metálico, destruição de inimigos, dano, pulo, aterrissagem, início/fim de recarga e troca de arma.
+  - Sons de interface e Escape Room: clique, terminal, portas pneumáticas de cutscene, digitação de log, arpejo de acerto, alarme de erro, bipe dos 10 segundos finais de oxigênio, vitória e derrota.
+- **Controles de Áudio:** Slider de volume global persistido no `localStorage` e botão **🔊 Som / 🔇 Mudo** no HUD e nas configurações.
 
 ---
 
-## 🌐 Como Publicar no GitHub Pages
+## 🚀 Como Jogar e Publicar
 
-Para colocar o jogo na internet gratuitamente e enviar o link para o professor:
+Você não precisa instalar Node.js, compiladores nem dependências.
 
-1. Crie um repositório público no seu GitHub (ex: `fuga-laboratorio-combinatoria`).
-2. Envie os arquivos (`index.html`, `style.css`, `questions.js`, `script.js` e `README.md`) para o repositório.
-3. No repositório no GitHub, clique na aba **Settings** (Configurações).
-4. No menu à esquerda, clique em **Pages**.
-5. Em **Branch**, selecione `main` e a pasta `/ (root)`. Clique em **Save**.
-6. Aguarde cerca de 1 minuto e recarregue a página. O link do seu jogo estará disponível lá (ex: `https://seu-usuario.github.io/fuga-laboratorio-combinatoria/`).
+### Jogar no Computador
+- **Opção 1 (Mais rápida):** Abra a pasta do projeto e dê dois cliques em `index.html` para jogar direto no Chrome, Edge, Firefox ou Safari.
+- **Opção 2 (Servidor local):** Use a extensão **Live Server** no VS Code ou execute no terminal:
+  ```bash
+  python3 -m http.server 8000
+  ```
+  Depois acesse `http://localhost:8000`.
+
+### Publicar no GitHub Pages
+1. No repositório no GitHub, acesse **Settings** → **Pages**.
+2. Em **Branch**, selecione `main` e a pasta `/ (root)`, e clique em **Save**.
+3. Aguarde cerca de 1 minuto e acesse o link gerado (ex: `https://<seu-usuario>.github.io/<nome-do-repositorio>/`).
+
+> **Outras versões no repositório:**  
+> - `versao-javascript-legado/` — versão web anterior (Escape Room por cliques).  
+> - `versao-python/` — versão simplificada em Python com Tkinter (também executável no navegador via PyScript).
 
 ---
 
@@ -534,25 +592,6 @@ Todas as 50 questões foram resolvidas, revisadas e verificadas para garantir pr
   - Total geral de 5 dígitos: $10^5 = 100.000$.  
   - Códigos com todos os dígitos distintos: $10 \times 9 \times 8 \times 7 \times 6 = 30.240$.  
   - Códigos com pelo menos uma repetição: $100.000 - 30.240 = 69.760$ códigos.
-
----
-
-## 🎤 Dicas para a Apresentação do Trabalho
-
-Um roteiro simples de 5 minutos para você apresentar com segurança para os professores:
-
-1. **Introdução (1 min):**  
-   Apresente o tema (Análise Combinatória), o estilo de Escape Room e o motivo do projeto: ajudar os estudantes a entender na prática quando usar PFC, Arranjo, Permutação e Combinação.
-2. **Demonstração Rápida (2 min):**  
-   Inicie uma partida e mostre a Sala 1:
-   - Clique na prancheta para mostrar a dica teórica.
-   - Clique no terminal para responder a primeira questão.
-   - Mostre o feedback com a explicação matemática e a porta se destrancando com efeito sonoro.
-   - Mostre que, nas salas seguintes, cada trava tem seu próprio equipamento e, ao acertar, o objeto ganha o selo `RESOLVIDO ✓`.
-3. **Explicação do Código (1 min):**  
-   Destaque que o código foi feito em **HTML, CSS e JavaScript puros**, sem dependências externas. Mostre como o áudio funciona direto no navegador via `AudioContext` e como o sorteio sem repetição garante uma experiência dinâmica.
-4. **Gabarito e Conclusão (1 min):**  
-   Abra o botão "📚 Banco de Questões (Gabarito)" no menu principal para mostrar que as 50 questões cobrem toda a matéria com resoluções passo a passo.
 
 ---
 
