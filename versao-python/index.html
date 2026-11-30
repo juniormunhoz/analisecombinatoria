@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operação Enigma — Versão Python</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+
+  <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css" />
+  <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554 0%, #0b1120 65%);
+      color: #f8fafc;
+      font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+    }
+
+    .window-shell {
+      width: 100%;
+      max-width: var(--tk-width, 860px);
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .window-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+      color: #94a3b8;
+      user-select: none;
+    }
+
+    .window-titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .window-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .window-dot.red { background: #ef4444; }
+    .window-dot.yellow { background: #f59e0b; }
+    .window-dot.green { background: #22c55e; }
+
+    #window-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .window-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .python-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .js-link {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #1e293b;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .js-link:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Tela de carregamento */
+    #loading-overlay {
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 32px;
+      text-align: center;
+      background: #0f172a;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #1e293b;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+
+    #loading-subtitle {
+      font-size: 14px;
+      color: #94a3b8;
+      margin: 0;
+      max-width: 480px;
+      line-height: 1.5;
+    }
+
+    .error-box {
+      display: none;
+      background: #450a0a;
+      border: 1px solid #dc2626;
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 16px 20px;
+      max-width: 560px;
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .error-box code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fde68a;
+    }
+
+    /* Área onde o adaptador Tkinter renderiza a aplicação */
+    #tk-root {
+      display: none;
+      min-height: calc(var(--tk-height, 720px) - 42px);
+      width: 100%;
+    }
+
+    #tk-root.ready {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tk-widget {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    .tk-pack-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tk-pack-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .tk-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr));
+      align-content: center;
+    }
+
+    .tk-frame {
+      border-radius: 10px;
+    }
+
+    .tk-label {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      line-height: 1.45;
+      border-radius: 8px;
+    }
+
+    .tk-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      line-height: 1.35;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--btn-bg, #334155);
+      color: var(--btn-fg, #f8fafc);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .tk-button:hover:not(:disabled) {
+      background-color: var(--btn-hover-bg, var(--btn-bg, #475569));
+      color: var(--btn-hover-fg, var(--btn-fg, #f8fafc));
+    }
+
+    .tk-button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .tk-button:disabled {
+      cursor: default;
+      color: var(--btn-disabled-fg, var(--btn-fg, #f8fafc));
+      opacity: 1;
+      transition: none;
+    }
+
+    /* Responsividade para telas menores */
+    @media (max-width: 700px) {
+      body {
+        padding: 8px 6px;
+      }
+
+      .window-titlebar {
+        padding: 8px 12px;
+      }
+
+      .python-badge {
+        display: none;
+      }
+
+      .tk-pack-row {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      #tk-root > .tk-pack-row > .tk-frame {
+        flex: 1 1 105px !important;
+        margin: 0 !important;
+      }
+
+      #tk-root > .tk-pack-row > .tk-frame .tk-label {
+        white-space: nowrap;
+      }
+
+      .tk-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tk-grid > * {
+        grid-row: auto !important;
+        grid-column: auto !important;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .tk-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="window-shell">
+    <div class="window-titlebar">
+      <div class="window-titlebar-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="window-dot red"></span>
+          <span class="window-dot yellow"></span>
+          <span class="window-dot green"></span>
+        </div>
+        <span id="window-title">Operação Enigma: A Fuga do Laboratório Quântico</span>
+      </div>
+      <div class="window-actions">
+        <span class="python-badge">🐍 Python no Navegador</span>
+        <a class="js-link" href="../">Versão JS</a>
+      </div>
+    </div>
+
+    <div id="loading-overlay">
+      <div class="spinner" id="loading-spinner"></div>
+      <p id="loading-title">Carregando Python no navegador...</p>
+      <p id="loading-subtitle">
+        Inicializando PyScript para executar <code>jogo.py</code> e <code>questoes.py</code> diretamente no navegador.
+      </p>
+      <div class="error-box" id="error-box"></div>
+    </div>
+
+    <div id="tk-root"></div>
+  </div>
+
+  <script>
+    if (window.location.protocol === "file:") {
+      document.getElementById("loading-spinner").style.display = "none";
+      document.getElementById("loading-title").textContent = "Abra via servidor HTTP ou GitHub Pages";
+      document.getElementById("loading-subtitle").style.display = "none";
+      const box = document.getElementById("error-box");
+      box.style.display = "block";
+      box.innerHTML =
+        "O navegador bloqueia o carregamento de <code>jogo.py</code> e <code>questoes.py</code> quando o HTML é aberto direto pelo disco (<code>file://</code>).<br><br>" +
+        "Para testar localmente, execute na pasta <code>versao-python</code>:<br>" +
+        "<code>python3 -m http.server 8000</code><br>" +
+        "e acesse <code>http://localhost:8000</code>.<br><br>" +
+        "No <strong>GitHub Pages</strong>, funciona automaticamente!";
+    }
+  </script>
+
+  <script type="mpy" config='{"files": {"./questoes.py": "./questoes.py", "./jogo.py": "./jogo.py"}}'>
+import sys
+import random as _stdlib_random
+from js import document, window
+from pyscript.ffi import create_proxy
+
+# ---------------------------------------------------------
+# 1. Garante random.shuffle e random.choice no MicroPython
+# ---------------------------------------------------------
+if not hasattr(_stdlib_random, "shuffle"):
+    class _RandomShim:
+        def __getattr__(self, name):
+            return getattr(_stdlib_random, name)
+
+        def choice(self, seq):
+            if hasattr(_stdlib_random, "choice"):
+                return _stdlib_random.choice(seq)
+            return seq[_stdlib_random.randint(0, len(seq) - 1)]
+
+        def shuffle(self, lst):
+            for i in range(len(lst) - 1, 0, -1):
+                j = _stdlib_random.randint(0, i)
+                lst[i], lst[j] = lst[j], lst[i]
+
+    sys.modules["random"] = _RandomShim()
+
+
+# ---------------------------------------------------------
+# 2. Adaptador Tkinter -> DOM para rodar jogo.py sem alterar
+# ---------------------------------------------------------
+def _parse_pad(val):
+    if val is None:
+        return (0, 0)
+    if isinstance(val, (tuple, list)):
+        return (int(val[0]), int(val[1]))
+    n = int(val)
+    return (n, n)
+
+
+def _apply_font(el, font):
+    if not font:
+        return
+    family = font[0]
+    size = font[1] if len(font) > 1 else 11
+    style = font[2] if len(font) > 2 else ""
+
+    if family.lower() == "helvetica":
+        el.style.fontFamily = '"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif'
+    else:
+        el.style.fontFamily = family
+
+    el.style.fontSize = f"{size}pt"
+    el.style.fontWeight = "700" if "bold" in style else "400"
+    el.style.fontStyle = "italic" if "italic" in style else "normal"
+
+
+class _Widget:
+    def __init__(self, master, tag, extra_class=""):
+        self._master = master
+        self._el = document.createElement(tag)
+        self._el.className = f"tk-widget {extra_class}".strip()
+        self._children = []
+        self._proxies = []
+        self._wraplength = None
+        self._grid_cols = {}
+        if master is not None:
+            master._children.append(self)
+
+    def winfo_children(self):
+        return list(self._children)
+
+    def destroy(self):
+        for child in list(self._children):
+            child.destroy()
+        self._children.clear()
+
+        for proxy in self._proxies:
+            destroy_fn = getattr(proxy, "destroy", None)
+            if destroy_fn is not None:
+                try:
+                    destroy_fn()
+                except Exception:
+                    pass
+        self._proxies.clear()
+
+        if self._master is not None and self in self._master._children:
+            self._master._children.remove(self)
+
+        if self._el.parentNode is not None:
+            self._el.parentNode.removeChild(self._el)
+
+    def pack_forget(self):
+        if self._el.parentNode is not None:
+            self._el.parentNode.removeChild(self._el)
+
+    def columnconfigure(self, index, weight=0):
+        self._grid_cols[index] = weight
+        total_cols = max(self._grid_cols.keys()) + 1
+        self._el.style.setProperty("--grid-cols", str(total_cols))
+
+    def pack(self, side="top", fill=None, expand=False, padx=0, pady=0, before=None):
+        parent = self._master
+        if parent is not None:
+            parent._el.classList.remove("tk-grid")
+            if side in ("left", "right"):
+                parent._el.classList.remove("tk-pack-col")
+                parent._el.classList.add("tk-pack-row")
+            elif not parent._el.classList.contains("tk-pack-row"):
+                parent._el.classList.add("tk-pack-col")
+
+        pl, pr = _parse_pad(padx)
+        pt, pb = _parse_pad(pady)
+        self._el.style.marginTop = f"{pt}px"
+        self._el.style.marginBottom = f"{pb}px"
+        self._el.style.marginLeft = f"{pl}px"
+        self._el.style.marginRight = f"{pr}px"
+
+        if side in ("left", "right"):
+            if side == "right":
+                self._el.style.marginLeft = "auto"
+            if expand:
+                self._el.style.flex = "1 1 0"
+                self._el.style.minWidth = "0"
+            else:
+                self._el.style.flex = "0 0 auto"
+            if fill in ("y", "both"):
+                self._el.style.alignSelf = "stretch"
+        else:
+            if fill in ("x", "both"):
+                self._el.style.alignSelf = "stretch"
+                self._el.style.width = "auto"
+                self._el.style.maxWidth = "none"
+            else:
+                self._el.style.alignSelf = "center"
+                if self._wraplength is not None:
+                    self._el.style.maxWidth = f"min(100%, {self._wraplength}px)"
+            if expand:
+                self._el.style.flex = "1 1 auto"
+            else:
+                self._el.style.flex = "0 0 auto"
+
+        if parent is not None:
+            if before is not None and before._el.parentNode == parent._el:
+                parent._el.insertBefore(self._el, before._el)
+            else:
+                parent._el.appendChild(self._el)
+        return self
+
+    def grid(self, row=0, column=0, padx=0, pady=0, sticky=""):
+        parent = self._master
+        if parent is not None:
+            parent._el.classList.remove("tk-pack-col")
+            parent._el.classList.remove("tk-pack-row")
+            parent._el.classList.add("tk-grid")
+
+        pl, pr = _parse_pad(padx)
+        pt, pb = _parse_pad(pady)
+        self._el.style.marginTop = f"{pt}px"
+        self._el.style.marginBottom = f"{pb}px"
+        self._el.style.marginLeft = f"{pl}px"
+        self._el.style.marginRight = f"{pr}px"
+        self._el.style.gridRow = str(row + 1)
+        self._el.style.gridColumn = str(column + 1)
+
+        if "n" in sticky and "s" in sticky:
+            self._el.style.alignSelf = "stretch"
+        if "e" in sticky and "w" in sticky:
+            self._el.style.justifySelf = "stretch"
+            self._el.style.width = "auto"
+
+        if parent is not None:
+            parent._el.appendChild(self._el)
+        return self
+
+    def config(self, **kwargs):
+        self._apply_options(kwargs)
+        return self
+
+    configure = config
+
+    def _apply_options(self, kwargs):
+        if "bg" in kwargs:
+            self._el.style.backgroundColor = kwargs["bg"]
+        if "fg" in kwargs:
+            self._el.style.color = kwargs["fg"]
+        if "font" in kwargs:
+            _apply_font(self._el, kwargs["font"])
+        if "padx" in kwargs:
+            pl, pr = _parse_pad(kwargs["padx"])
+            self._el.style.paddingLeft = f"{pl}px"
+            self._el.style.paddingRight = f"{pr}px"
+        if "pady" in kwargs:
+            pt, pb = _parse_pad(kwargs["pady"])
+            self._el.style.paddingTop = f"{pt}px"
+            self._el.style.paddingBottom = f"{pb}px"
+        if "cursor" in kwargs:
+            self._el.style.cursor = "pointer" if kwargs["cursor"] == "hand2" else kwargs["cursor"]
+
+
+class Frame(_Widget):
+    def __init__(self, master=None, **kwargs):
+        super().__init__(master, "div", "tk-frame tk-pack-col")
+        self._apply_options(kwargs)
+
+
+class Label(_Widget):
+    def __init__(self, master=None, **kwargs):
+        super().__init__(master, "div", "tk-label")
+        self._el.style.textAlign = "center"
+        self._apply_options(kwargs)
+
+    def _apply_options(self, kwargs):
+        super()._apply_options(kwargs)
+        if "text" in kwargs:
+            self._el.textContent = str(kwargs["text"])
+        if "wraplength" in kwargs:
+            self._wraplength = int(kwargs["wraplength"])
+            if self._el.style.alignSelf != "stretch":
+                self._el.style.maxWidth = f"min(100%, {self._wraplength}px)"
+        if "justify" in kwargs:
+            self._el.style.textAlign = kwargs["justify"]
+        if "anchor" in kwargs:
+            anchor = kwargs["anchor"]
+            if "w" in anchor:
+                self._el.style.textAlign = "left"
+            elif "e" in anchor:
+                self._el.style.textAlign = "right"
+            else:
+                self._el.style.textAlign = "center"
+
+
+class Button(_Widget):
+    def __init__(self, master=None, **kwargs):
+        super().__init__(master, "button", "tk-button")
+        self._el.type = "button"
+        self._command = None
+        self._el.style.padding = "6px 12px"
+
+        def _on_click(event):
+            if self._command is not None and not self._el.disabled:
+                self._command()
+
+        proxy = create_proxy(_on_click)
+        self._proxies.append(proxy)
+        self._el.addEventListener("click", proxy)
+        self._apply_options(kwargs)
+
+    def _apply_options(self, kwargs):
+        if "text" in kwargs:
+            self._el.textContent = str(kwargs["text"])
+        if "command" in kwargs:
+            self._command = kwargs["command"]
+        if "bg" in kwargs:
+            self._el.style.setProperty("--btn-bg", kwargs["bg"])
+        if "activebackground" in kwargs:
+            self._el.style.setProperty("--btn-hover-bg", kwargs["activebackground"])
+        if "fg" in kwargs:
+            self._el.style.setProperty("--btn-fg", kwargs["fg"])
+        if "activeforeground" in kwargs:
+            self._el.style.setProperty("--btn-hover-fg", kwargs["activeforeground"])
+        if "disabledforeground" in kwargs:
+            self._el.style.setProperty("--btn-disabled-fg", kwargs["disabledforeground"])
+        if "font" in kwargs:
+            _apply_font(self._el, kwargs["font"])
+        if "padx" in kwargs:
+            pl, pr = _parse_pad(kwargs["padx"])
+            self._el.style.paddingLeft = f"{pl}px"
+            self._el.style.paddingRight = f"{pr}px"
+        if "pady" in kwargs:
+            pt, pb = _parse_pad(kwargs["pady"])
+            self._el.style.paddingTop = f"{pt}px"
+            self._el.style.paddingBottom = f"{pb}px"
+        if "height" in kwargs:
+            h = int(kwargs["height"])
+            self._el.style.minHeight = f"{h * 28}px"
+        if "anchor" in kwargs:
+            anchor = kwargs["anchor"]
+            if "w" in anchor:
+                self._el.style.justifyContent = "flex-start"
+                self._el.style.textAlign = "left"
+            elif "e" in anchor:
+                self._el.style.justifyContent = "flex-end"
+                self._el.style.textAlign = "right"
+            else:
+                self._el.style.justifyContent = "center"
+                self._el.style.textAlign = "center"
+        if "state" in kwargs:
+            self._el.disabled = (kwargs["state"] == "disabled")
+        if "cursor" in kwargs:
+            self._el.style.cursor = "pointer" if kwargs["cursor"] == "hand2" else kwargs["cursor"]
+
+
+class Tk(_Widget):
+    def __init__(self):
+        self._master = None
+        self._el = document.getElementById("tk-root")
+        self._el.innerHTML = ""
+        self._el.className = "tk-pack-col"
+        self._children = []
+        self._proxies = []
+        self._timers = {}
+        self._wraplength = None
+        self._grid_cols = {}
+
+    def title(self, text):
+        document.title = text
+        title_el = document.getElementById("window-title")
+        if title_el is not None:
+            title_el.textContent = text
+
+    def geometry(self, spec):
+        if "x" in spec:
+            w, h = spec.split("x", 1)
+            shell = document.querySelector(".window-shell")
+            if shell is not None:
+                shell.style.setProperty("--tk-width", f"{w}px")
+                shell.style.setProperty("--tk-height", f"{h}px")
+
+    def minsize(self, width, height):
+        pass
+
+    def after(self, delay_ms, callback):
+        holder = {"id": None}
+
+        def _run():
+            tid = holder["id"]
+            proxy = self._timers.pop(tid, None)
+            if proxy is not None:
+                destroy_fn = getattr(proxy, "destroy", None)
+                if destroy_fn is not None:
+                    try:
+                        destroy_fn()
+                    except Exception:
+                        pass
+            callback()
+
+        proxy = create_proxy(_run)
+        timer_id = window.setTimeout(proxy, int(delay_ms))
+        holder["id"] = timer_id
+        self._timers[timer_id] = proxy
+        return timer_id
+
+    def after_cancel(self, timer_id):
+        window.clearTimeout(timer_id)
+        proxy = self._timers.pop(timer_id, None)
+        if proxy is not None:
+            destroy_fn = getattr(proxy, "destroy", None)
+            if destroy_fn is not None:
+                try:
+                    destroy_fn()
+                except Exception:
+                    pass
+
+    def mainloop(self):
+        overlay = document.getElementById("loading-overlay")
+        if overlay is not None:
+            overlay.style.display = "none"
+        self._el.classList.add("ready")
+
+
+class _TkinterModule:
+    Tk = Tk
+    Frame = Frame
+    Label = Label
+    Button = Button
+
+
+# Registra o adaptador como o módulo "tkinter" antes de importar jogo.py
+sys.modules["tkinter"] = _TkinterModule()
+
+# Executa o jogo original sem nenhuma modificação!
+import jogo
+jogo.iniciar_aplicacao()
+  </script>
+</body>
+</html>
